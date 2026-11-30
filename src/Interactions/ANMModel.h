@@ -74,7 +74,15 @@ public:
 	void unlink_unbonded_neighbours(std::vector<BaseParticle *> &particles);
 
 	/// parses the parameter file without touching the particles (used by the CUDA interactions)
-	void parse_parameter_file(int N_particles);
+	void parse_parameter_file(const std::vector<BaseParticle *> &particles);
+
+	/**
+	 * @brief With ANMT, true if q is the amino acid that follows p in the same chain, i.e. the pair carries the bending and torsion terms.
+	 *
+	 * Uses the n5 links set from the topology (and removed by unlink_unbonded_neighbours if the two are not connected by a
+	 * spring), as the CUDA kernels do, so the ends of two chains with consecutive indices are not a backbone pair.
+	 */
+	static bool is_backbone_pair(const BaseParticle *p, const BaseParticle *q);
 
 	/// sets the mass of all the amino acids from the mass file (or the default masses)
 	void set_masses(std::vector<BaseParticle *> &particles);
@@ -141,6 +149,9 @@ public:
 	/// bending and torsion between the consecutive amino acids p and q = p + 1 (r = q - p)
 	number angular(BaseParticle *p, BaseParticle *q, const LR_vector &r, bool update_forces);
 
+	/// bending and torsion between p and q (r = q - p) if they are a backbone pair, in either order, 0 otherwise
+	number backbone_angular(BaseParticle *p, BaseParticle *q, const LR_vector &r, bool update_forces);
+
 	/**
 	 * @brief Excluded volume between an amino acid and the backbone and base sites of a nucleotide.
 	 *
@@ -165,7 +176,7 @@ private:
 	number _protein_nucleotide_sqr_rcut;
 
 	void _load_massfile(const std::string &filename);
-	void _parse_parameter_file(int N_particles, const std::function<void(int, int)> &on_spring);
+	void _parse_parameter_file(const std::vector<BaseParticle *> &particles, const std::function<void(int, int)> &on_spring);
 	number _repulsive_lj(const RepulsiveLJ &lj, const LR_vector &r, LR_vector &force, bool update_forces) const;
 };
 

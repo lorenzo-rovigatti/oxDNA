@@ -68,8 +68,8 @@ number ANMInteraction::pair_interaction_bonded(BaseParticle *p, BaseParticle *q,
 
 	number energy = _anm.spring(p, q, _computed_r, update_forces);
 	energy += _anm.excluded_volume(p, q, _computed_r, update_forces);
-	if(_anm.torsion() && q->index - p->index == 1) {
-		energy += _anm.angular(p, q, _computed_r, update_forces);
+	if(_anm.torsion()) {
+		energy += _anm.backbone_angular(p, q, _computed_r, update_forces);
 	}
 	return energy;
 }
@@ -99,14 +99,7 @@ number ANMInteraction::_exc_volume(BaseParticle *p, BaseParticle *q, bool comput
 }
 
 number ANMInteraction::_angular(BaseParticle *p, BaseParticle *q, bool compute_r, bool update_forces) {
-	if(!p->is_bonded(q) || std::abs(q->index - p->index) != 1) {
-		return (number) 0.f;
-	}
-	// the angular potential is defined for the pair (i, i + 1)
-	if(p->index > q->index) {
-		return _anm.angular(q, p, -_computed_r, update_forces);
-	}
-	return _anm.angular(p, q, _computed_r, update_forces);
+	return _anm.backbone_angular(p, q, _computed_r, update_forces);
 }
 
 void ANMInteraction::check_input_sanity(std::vector<BaseParticle *> &particles) {

@@ -95,6 +95,11 @@ class ProteinStructure:
         """Index of the first residue of each chain."""
         return np.cumsum([0] + [len(s) for s in self.sequences[:-1]])
 
+    @property
+    def chain_index(self) -> np.ndarray:
+        """Index of the chain of each residue."""
+        return np.repeat(np.arange(len(self.sequences)), [len(s) for s in self.sequences])
+
 
 class _ResidueBuilder:
     def __init__(self, chain, key, resname):
@@ -599,7 +604,7 @@ def orientation_vectors(structure:ProteinStructure) -> Tuple[np.ndarray, np.ndar
     """
     n = structure.n_residues
     x = structure.coords
-    chain = np.repeat(np.arange(len(structure.sequences)), [len(s) for s in structure.sequences])
+    chain = structure.chain_index
     a1s = np.zeros((n, 3))
     a3s = np.zeros((n, 3))
     arbitrary = 0
@@ -674,7 +679,8 @@ class ANMNetwork:
             pred_bfactors (np.ndarray) : B-factors predicted by the network (A^2)
             fitted (np.ndarray) : Boolean mask of the residues used in the fit
             a1s, a3s (np.ndarray) : Bead orientations, written to the configuration
-            angles (np.ndarray or None) : For ANMT, the (a0, b0, c0, d0) cosines of each spring with j == i + 1, else None
+            angles (np.ndarray or None) : For ANMT, the (a0, b0, c0, d0) cosines of each backbone spring, else None
+            backbone (np.ndarray or None) : For ANMT, boolean mask of the backbone springs, which join consecutive residues of the same chain (j == i + 1) and carry the bending and torsion terms, else None
             kb, kt (float or None) : ANMT bending and torsion constants (oxDNA units) assumed by the fit, None for ANM
             write_kbkt (bool) : Write kb and kt on every backbone line of the parameter file (otherwise set bending_k and torsion_k in the input file)
     """
@@ -695,6 +701,7 @@ class ANMNetwork:
     kb : Optional[float] = None
     kt : Optional[float] = None
     write_kbkt : bool = False
+    backbone : Optional[np.ndarray] = None
 
     @property
     def rmsf(self) -> np.ndarray:
@@ -762,6 +769,10 @@ def anm_fluctuation_solver(structure:ProteinStructure, model:str='anm', cutoff:f
 
     xyz = structure.coords
     i, j = contact_pairs(xyz, cutoff)
+    # the bending and torsion terms only act between consecutive residues of the same chain: the ends of two chains
+    # can be joined by a spring, but the engine refuses bending and torsion parameters for them
+    chain = structure.chain_index
+    backbone_springs = (j == i + 1) & (chain[i] == chain[j])
     n_comp, components = connected_components(coo_matrix((np.ones(len(i)), (i, j)), shape=(n, n)), directed=False)
     log(f"{n} residues in {len(structure.sequences)} chains, {len(i)} springs with a {cutoff} A cutoff")
     if n_comp > 1:
@@ -772,8 +783,7 @@ def anm_fluctuation_solver(structure:ProteinStructure, model:str='anm', cutoff:f
     msf_springs = mean_square_fluctuations(spring_hessian, xyz, temperature, method, components)
 
     if angular:
-        # the engine applies the angular potential to every spring with j == i + 1
-        backbone = i[j == i + 1]
+        backbone = i[backbone_springs]
         a1e, a3e = _engine_frames(a1s, a3s)
         hxx, hxt, htt = angular_hessian(xyz, backbone, a1e, a3e, kb * SIM_ENERGY, kt * SIM_ENERGY)
         # the Schur complement only changes H_xx, so the angular part of H_eff does not depend on gamma
@@ -813,16 +823,64 @@ def anm_fluctuation_solver(structure:ProteinStructure, model:str='anm', cutoff:f
     angles = None
     if angular:
         # cosines of the frames written to the configuration, as the engine will compute them
-        bb = j == i + 1
+        bb = backbone_springs
         rhat = d[bb] / r0[bb, None]
         ii, jj = i[bb], j[bb]
         angles = np.stack([np.einsum('pi,pi->p', a1s[ii], rhat),
                            -np.einsum('pi,pi->p', a1s[jj], rhat),
                            np.einsum('pi,pi->p', a1s[ii], a1s[jj]),
                            np.einsum('pi,pi->p', a3s[ii], a3s[jj])], axis=1)
+        # rounding can take the cosine of (almost) parallel unit vectors just past 1, which the engine rejects
+        angles = np.clip(angles, -1., 1.)
 
-    return ANMNetwork(model, cutoff, temperature, i, j, r0, k, gamma, exp_b, pred_b, fitted, a1s, a3s, angles,
-                      kb if angular else None, kt if angular else None, write_kbkt)
+    network = ANMNetwork(model, cutoff, temperature, i, j, r0, k, gamma, exp_b, pred_b, fitted, a1s, a3s, angles,
+                         kb if angular else None, kt if angular else None, write_kbkt, backbone_springs if angular else None)
+    check_network(network)
+    return network
+
+
+def check_network(network:ANMNetwork) -> None:
+    """
+        Check that the parameters of a network are valid oxDNA input, so that bad parameters are reported here rather
+        than written to a parameter file.
+
+        Raises a RuntimeError naming the offending springs if any spring length, spring constant, cosine or bending or
+        torsion constant is not finite, if a spring has zero length or a non-positive constant, if a cosine is outside
+        [-1, 1], or if bending and torsion parameters are given for residues that are not consecutive in a chain.
+
+        Parameters:
+            network (ANMNetwork) : The network to check
+    """
+    def fail(mask, what):
+        bad = np.where(mask)[0]
+        pairs = ', '.join(f'{network.i[p]}-{network.j[p]}' for p in bad[:10]) + (' ...' if len(bad) > 10 else '')
+        raise RuntimeError(f"{len(bad)} springs {what} (0-based residue indices): {pairs}")
+
+    if not np.isfinite(network.gamma) or network.gamma <= 0:
+        raise RuntimeError(f"Invalid spring constant {network.gamma} N/m: the fit failed")
+    fail_r0 = ~np.isfinite(network.r0)
+    if np.any(fail_r0):
+        fail(fail_r0, "have a non-finite length")
+    if np.any(network.r0 <= 0):
+        fail(network.r0 <= 0, "have zero length (residues at the same position?)")
+    if np.any(~np.isfinite(network.k) | (network.k <= 0)):
+        fail(~np.isfinite(network.k) | (network.k <= 0), "have a non-finite or non-positive spring constant")
+
+    if network.angles is None:
+        return
+    if network.backbone is None or len(network.angles) != np.sum(network.backbone):
+        raise RuntimeError("The bending and torsion parameters do not match the backbone springs of the network")
+    bb = np.where(network.backbone)[0]
+    if np.any(network.j[bb] != network.i[bb] + 1):
+        raise RuntimeError("Bending and torsion parameters can only be given for consecutive residues (j == i + 1)")
+    bad_angles = np.zeros(len(network.i), dtype=bool)
+    bad_angles[bb] = np.any(~np.isfinite(network.angles) | (np.abs(network.angles) > 1), axis=1)
+    if np.any(bad_angles):
+        fail(bad_angles, "have non-finite equilibrium cosines or cosines outside [-1, 1] (missing or overlapping atoms?)")
+    if network.write_kbkt:
+        for name, value in (('kb', network.kb), ('kt', network.kt)):
+            if value is None or not np.isfinite(value) or value < 0:
+                raise RuntimeError(f"Invalid {name} = {value}: it must be finite and non-negative")
 
 
 def _fit_angular(msf_at, exp_b:np.ndarray, fitted:np.ndarray, gamma0:float, tol:float=1e-9) -> float:
@@ -884,16 +942,18 @@ def write_par(path:str, network:ANMNetwork, index_offset:int=0) -> None:
         Write the oxDNA parameter file of the network.
 
         The first line is the number of amino acids, followed by one line per spring: ``i j r0 s k``.
-        For ANMT, springs with j == i + 1 also carry the four equilibrium cosines ``a0 b0 c0 d0`` and, if set, ``kb kt``.
+        For ANMT, the backbone springs (consecutive residues of the same chain) also carry the four equilibrium cosines
+        ``a0 b0 c0 d0`` and, if set, ``kb kt``.  The network is checked with check_network before anything is written.
 
         Parameters:
             path (str) : The file to write
             network (ANMNetwork) : The network
             index_offset (int) : Added to every particle index, for proteins that are not the first molecules in the topology
     """
+    check_network(network)
     angles = {}
     if network.angles is not None:
-        bb = np.where(network.j == network.i + 1)[0]
+        bb = np.where(network.backbone)[0]
         angles = {p: a for p, a in zip(bb, network.angles)}
     with open(path, 'w') as f:
         f.write(f'{len(network.a1s)}\n')

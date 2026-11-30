@@ -395,6 +395,67 @@ class TestReference:
         assert np.allclose(net.rmsf, np.sqrt(net.pred_bfactors / BFACTOR_CONVERSION))
 
 
+@pytest.fixture(scope="module")
+def split_kdpg(kdpg):
+    """KDPG with chain A split in two between residues 99 and 100, whose C-alphas are 3.8 A apart."""
+    from dataclasses import replace
+    a = kdpg.sequences[0]
+    return replace(kdpg, chain_ids=['A1', 'A2'] + kdpg.chain_ids[1:], sequences=[a[:100], a[100:]] + kdpg.sequences[1:])
+
+
+class TestValidation:
+
+    def test_no_torsion_across_chains(self, kdpg, split_kdpg, tmp_path):
+        assert np.array_equal(split_kdpg.chain_index[98:102], [0, 0, 1, 1])
+        whole = anm_fluctuation_solver(kdpg, model='anmt', spring_constant=1.)
+        split = anm_fluctuation_solver(split_kdpg, model='anmt', spring_constant=1.)
+        # same springs: the ends of the two chains are still joined by one
+        assert np.array_equal(whole.i, split.i) and np.array_equal(whole.j, split.j)
+        p = np.where((split.i == 99) & (split.j == 100))[0][0]
+        assert whole.backbone[p] and not split.backbone[p]
+        assert np.sum(whole.backbone) == 602 and np.sum(split.backbone) == 601
+        assert len(split.angles) == 601
+        # the bending and torsion terms between 99 and 100 stiffen the whole protein
+        assert np.all(split.pred_bfactors >= whole.pred_bfactors - 1e-9)
+        assert split.pred_bfactors[99] > whole.pred_bfactors[99]
+
+        out = tmp_path / "split.par"
+        write_par(str(out), split)
+        _, rows = read_par(out)
+        lengths = {(int(r[0]), int(r[1])): len(r) for r in rows}
+        assert lengths[(99, 100)] == 5 and lengths[(98, 99)] == 9 and lengths[(100, 101)] == 9
+
+        # plain ANM keeps the spring between the chains
+        anm = anm_fluctuation_solver(split_kdpg, model='anm', spring_constant=1.)
+        assert anm.backbone is None and anm.angles is None
+        assert np.any((anm.i == 99) & (anm.j == 100))
+
+    @pytest.mark.parametrize("field,index,value,message", [
+        ('r0', 0, np.nan, 'non-finite length'),
+        ('r0', 0, 0., 'zero length'),
+        ('k', 3, np.inf, 'spring constant'),
+        ('k', 3, -1., 'spring constant'),
+        ('angles', (5, 2), np.nan, 'cosines'),
+        ('angles', (5, 0), 1.5, 'cosines'),
+    ])
+    def test_bad_parameters_are_not_written(self, kdpg, tmp_path, field, index, value, message):
+        from dataclasses import replace
+        net = anm_fluctuation_solver(kdpg, model='anmt', spring_constant=1.)
+        bad = getattr(net, field).copy()
+        bad[index] = value
+        net = replace(net, **{field: bad})
+        out = tmp_path / "bad.par"
+        with pytest.raises(RuntimeError, match=message):
+            write_par(str(out), net)
+        assert not out.exists()
+
+    def test_bad_kbkt(self, kdpg, tmp_path):
+        from dataclasses import replace
+        net = replace(anm_fluctuation_solver(kdpg, model='anmt', spring_constant=1., write_kbkt=True), kb=float('nan'))
+        with pytest.raises(RuntimeError, match='kb'):
+            write_par(str(tmp_path / "bad.par"), net)
+
+
 # =============================================================================
 # Consistency of the outputs with the oxDNA engine
 # =============================================================================

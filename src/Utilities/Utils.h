@@ -73,6 +73,18 @@ inline number lexical_cast(const std::string &source) {
 	return result;
 }
 
+/**
+ * @brief Converts a whole token to a finite decimal number that fits in a `number`, or throws.
+ *
+ * Unlike lexical_cast, the whole token must be a number ("1.0abc" is rejected), and nan, inf and hexadecimal values
+ * are rejected, as are values too large for a `number` (e.g. 1e39 in single precision). The check is done on the
+ * characters, so it does not depend on std::isfinite, which -ffast-math can turn into "always true".
+ *
+ * @param token the string to convert, without surrounding whitespace
+ * @return the value
+ */
+double parse_finite_number(const std::string &token);
+
 // trim from both ends, it works like Python's own trim
 inline std::string &trim(std::string &s) {
 	return ltrim(rtrim(s));
