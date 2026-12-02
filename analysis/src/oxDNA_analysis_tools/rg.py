@@ -8,7 +8,7 @@ from json import dump
 from collections import namedtuple
 from oxDNA_analysis_tools.UTILS.constants import FIG_DPI
 from oxDNA_analysis_tools.UTILS.logger import log, logger_settings
-from oxDNA_analysis_tools.UTILS.RyeReader import describe, get_confs, inbox
+from oxDNA_analysis_tools.UTILS.RyeReader import describe, get_confs, inbox, set_extension, PLOT_EXTS
 from oxDNA_analysis_tools.UTILS.data_structures import TrajInfo, TopInfo
 from oxDNA_analysis_tools.UTILS.oat_multiprocesser import oat_multiprocesser, get_chunk_size
 
@@ -121,18 +121,14 @@ def main():
 
     # -d names the output file
     if args.data:
-        datafile = args.data.strip()
-        if not datafile.split(".")[-1] == 'json':
-            datafile += ".json"
+        datafile = set_extension(args.data, '.json')
     else:
         datafile = "rg.json"
         log(f"No data file name provided, defaulting to {datafile}")
 
     # -o names the output plot file
     if args.output:
-        plotfile = args.output.strip()
-        if not plotfile.split(".")[-1] in ['png', 'jpg', 'jpeg', 'pdf','svg']:
-            plotfile += ".png"
+        plotfile = set_extension(args.output, '.png', keep=PLOT_EXTS)
     else:
         plotfile = "rg.png"
         log(f"No plot file name provided, defaulting to {plotfile}")

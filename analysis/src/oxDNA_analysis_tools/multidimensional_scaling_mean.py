@@ -19,7 +19,7 @@ from oxDNA_analysis_tools.UTILS.constants import FIG_DPI
 from oxDNA_analysis_tools.distance import vectorized_min_image
 from oxDNA_analysis_tools.UTILS.logger import log, logger_settings
 from oxDNA_analysis_tools.UTILS.oat_multiprocesser import oat_multiprocesser
-from oxDNA_analysis_tools.UTILS.RyeReader import get_confs, describe, write_conf
+from oxDNA_analysis_tools.UTILS.RyeReader import get_confs, describe, write_conf, set_extension, CONF_EXTS
 from oxDNA_analysis_tools.UTILS.data_structures import Configuration, TopInfo, TrajInfo
 
 ComputeContext = namedtuple("ComputeContext",["traj_info",
@@ -169,7 +169,7 @@ def main():
 
     #-o names the output file
     if args.output:
-        outfile = args.output[0]
+        outfile = set_extension(args.output[0], '.dat', keep=CONF_EXTS)
     else:
         outfile = "mean_mds.dat"
         log("No outfile name provided, defaulting to \"{}\"".format(outfile))
@@ -181,7 +181,7 @@ def main():
 
     #-d names the deviations file
     if args.dev_file:
-        devfile = args.dev_file[0].rsplit(".", 1)[0] + ".json"
+        devfile = set_extension(args.dev_file[0], '.json')
     else:
         devfile = "devs_mds.json"
         log("No deviations file name provided, defaulting to \"{}\"".format(devfile))

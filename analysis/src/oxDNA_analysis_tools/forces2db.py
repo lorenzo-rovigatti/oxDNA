@@ -2,7 +2,7 @@ import argparse
 from os import path
 from typing import List, Dict, Any
 from oxDNA_analysis_tools.pairs2db import pairs2db
-from oxDNA_analysis_tools.UTILS.RyeReader import strand_describe
+from oxDNA_analysis_tools.UTILS.RyeReader import strand_describe, set_extension
 from oxDNA_analysis_tools.UTILS.logger import log, logger_settings
 from oxDNA_analysis_tools.external_force_utils.force_reader import read_force_file
 
@@ -53,7 +53,7 @@ def main():
     db = forces2db(len(elems), forces)
     
     if args.output:
-        out = args.output
+        out = set_extension(args.output, '.dbn', strip=['.db', '.txt'])
     else:
         log("No outfile provided, printing to screen")
         print(seq)

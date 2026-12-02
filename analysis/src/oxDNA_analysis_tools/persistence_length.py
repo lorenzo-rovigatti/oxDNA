@@ -5,7 +5,7 @@ import argparse
 import numpy as np
 import matplotlib.pyplot as plt
 import oxpy
-from oxDNA_analysis_tools.UTILS.RyeReader import describe
+from oxDNA_analysis_tools.UTILS.RyeReader import describe, set_extension, PLOT_EXTS
 from oxDNA_analysis_tools.UTILS.oat_multiprocesser import oat_multiprocesser
 from oxDNA_analysis_tools.UTILS.data_structures import TrajInfo
 from oxDNA_analysis_tools.UTILS.logger import log, logger_settings
@@ -208,13 +208,14 @@ def main():
     l0, correlations = persistence_length(di, inp_file, n1, n2, ncpus)
 
     if args.data:
-        log(f"Writing correlations to {args.data[0]}")
-        with open(args.data[0], 'w+') as f:
+        data_file = set_extension(args.data[0], '.txt')
+        log(f"Writing correlations to {data_file}")
+        with open(data_file, 'w+') as f:
             for i, c in enumerate(correlations):
                 f.write(f'{i} {c}\n')
 
     if args.plot_name:
-        plot_name = args.plot_name[0]
+        plot_name = set_extension(args.plot_name[0], '.png', keep=PLOT_EXTS)
     else:
         plot_name = 'persistence_length.png'
 

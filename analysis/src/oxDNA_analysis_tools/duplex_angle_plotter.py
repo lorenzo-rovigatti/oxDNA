@@ -6,6 +6,7 @@ from sys import exit
 from os import path
 import argparse
 from oxDNA_analysis_tools.UTILS.logger import log, logger_settings
+from oxDNA_analysis_tools.UTILS.RyeReader import set_extension, PLOT_EXTS
 from oxDNA_analysis_tools.UTILS.constants import FIG_DPI
 
 def rad2degree(angle:float) -> float:
@@ -176,7 +177,7 @@ def make_plots(all_angles:List[List[np.ndarray]], names:List[str], outfile:str, 
         Parameters:
             all_angles (List[List[np.array]]) : Axis 0 -> simulation, Axis 1 -> duplex pair, Axis 2 -> angles
             names (List[str]) : Names for each data series
-            outfile (str) : Basename for the output.  Will have hist or traj placed between the name and the first "."
+            outfile (str) : Basename for the output.  Will have _hist or _traj placed between the name and the extension
             hist (bool) : Make a histogram?
             line (bool) : Make a trajectory lineplot?
     
@@ -185,7 +186,7 @@ def make_plots(all_angles:List[List[np.ndarray]], names:List[str], outfile:str, 
     import matplotlib.pyplot as plt
     if hist == True:
         if line == True:
-            out = outfile[:outfile.rfind(".")]+"_hist"+outfile[outfile.rfind("."):]
+            out = set_extension(outfile, '.png', keep=PLOT_EXTS, tag='_hist')
         else:
             out = outfile
     
@@ -208,7 +209,7 @@ def make_plots(all_angles:List[List[np.ndarray]], names:List[str], outfile:str, 
     #make a trajectory plot
     if line == True:
         if hist == True:
-            out = outfile[:outfile.rfind(".")]+"_traj"+outfile[outfile.rfind("."):]
+            out = set_extension(outfile, '.png', keep=PLOT_EXTS, tag='_traj')
         else:
             out = outfile
         
@@ -276,7 +277,7 @@ def main():
 
     #-o names the output file
     if args.output:
-        outfile = args.output
+        outfile = set_extension(args.output, '.png', keep=PLOT_EXTS)
     else:
         log("No outfile name provided, defaulting to \"angle.png\"")
         outfile = "angle.png"
@@ -320,9 +321,9 @@ def main():
         if len(files) > 1:
             f_names = [path.basename(f) for f in files]
             log("Angle lists from separate trajectories are printed to separate files for oxView compatibility.  Trajectory names will be appended to your provided data file name.")
-            file_names = ["{}_{}.json".format(args.data.strip('.json'), i) for i,_ in enumerate(f_names)]
+            file_names = [set_extension(args.data, '.json', tag=f'_{i}') for i,_ in enumerate(f_names)]
         else:
-            file_names = [args.data.strip('.json')+'.json']
+            file_names = [set_extension(args.data, '.json')]
         names_by_traj = [['{}-{}'.format(p1, p2) for p1, p2 in zip(p1l, p2l)] for p1l, p2l in zip(p1s, p2s)]
 
         for file_name, ns, ang_list in zip(file_names, names_by_traj, all_angles):

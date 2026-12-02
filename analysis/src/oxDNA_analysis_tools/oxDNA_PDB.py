@@ -2,7 +2,6 @@
 import time
 start_time = time.time()
 import os
-import re
 import inspect
 import itertools
 import numpy as np
@@ -14,7 +13,7 @@ from io import TextIOWrapper
 from pathlib import Path
 
 from oxDNA_analysis_tools.UTILS.pdb import Atom, PDB_Nucleotide, PDB_AminoAcid, FROM_OXDNA_TO_ANGSTROM, NAME_TO_AA
-from oxDNA_analysis_tools.UTILS.RyeReader import get_confs, describe, strand_describe, inbox
+from oxDNA_analysis_tools.UTILS.RyeReader import get_confs, describe, strand_describe, inbox, set_extension
 from oxDNA_analysis_tools.UTILS.data_structures import Strand, Configuration, System
 from oxDNA_analysis_tools.UTILS.logger import log, logger_settings
 from oxDNA_analysis_tools.UTILS.mmcif import (
@@ -818,12 +817,9 @@ def main():
     # Parse optional arguments
     fmt = args.format
     if args.output:
-        if args.output.endswith('.cif'):
-            out_basename = args.output[:-4]
-            if fmt == 'auto':
-                fmt = 'mmcif'
-        else:
-            out_basename = re.sub(r"\.pdb$", "", args.output)
+        if args.output.strip().lower().endswith('.cif') and fmt == 'auto':
+            fmt = 'mmcif'
+        out_basename = set_extension(args.output, '', strip=['.pdb', '.cif'])
     else:
         out_basename = os.path.splitext(conf_file)[0]
     reverse = False

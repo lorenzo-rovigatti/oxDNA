@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import List
 import numpy as np
 from oxDNA_analysis_tools.UTILS.logger import log, logger_settings
-from oxDNA_analysis_tools.UTILS.RyeReader import get_confs, describe, inbox, write_conf
+from oxDNA_analysis_tools.UTILS.RyeReader import get_confs, describe, inbox, write_conf, set_extension, CONF_EXTS
 from oxDNA_analysis_tools.UTILS.data_structures import Configuration
 from oxDNA_analysis_tools.align import svd_align
 
@@ -102,7 +102,7 @@ def main():
         indexes = np.tile(indexes, (len(args.victims)+1, 1))
 
     if args.output_names :
-        outputs = args.output_names
+        outputs = [set_extension(o, '.dat', keep=CONF_EXTS) for o in args.output_names]
     else:
         outputs = [Path(v).stem+'_a.dat' for v in args.victims]
 

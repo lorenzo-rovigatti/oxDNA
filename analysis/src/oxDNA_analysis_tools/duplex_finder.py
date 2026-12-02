@@ -9,7 +9,7 @@ import oxpy
 from oxDNA_analysis_tools.UTILS import geom
 from oxDNA_analysis_tools.UTILS.data_structures import Monomer, TopInfo, TrajInfo
 from oxDNA_analysis_tools.UTILS.oat_multiprocesser import oat_multiprocesser
-from oxDNA_analysis_tools.UTILS.RyeReader import describe, strand_describe, get_input_parameter
+from oxDNA_analysis_tools.UTILS.RyeReader import describe, strand_describe, get_input_parameter, set_extension
 
 import time
 start_time = time.time()
@@ -186,7 +186,7 @@ def main():
 
         #-o names the output file
     if args.output:
-        outfile = args.output[0]
+        outfile = set_extension(args.output[0], '.txt')
     else: 
         outfile = "angles.txt"
         log("No outfile name provided, defaulting to \"{}\"".format(outfile))
