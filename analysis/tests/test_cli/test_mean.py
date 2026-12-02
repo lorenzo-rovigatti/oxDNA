@@ -267,6 +267,36 @@ class TestMain:
         assert conf is not None, "Should be able to read configuration"
         assert conf.positions is not None, "Configuration should have positions"
 
+    def test_main_output_extensions(self, mini_traj_path, temp_output_dir, monkeypatch):
+        """Test that -o and -d names without extensions (in a dotted directory) get standardized ones."""
+        monkeypatch.chdir(temp_output_dir)
+
+        traj_copy = temp_output_dir / "traj.dat"
+        copy(mini_traj_path, traj_copy)
+
+        out_dir = temp_output_dir / "run.1"
+        out_dir.mkdir()
+
+        test_args = ["mean.py", "-o", str(out_dir / "my_mean"), "-d", str(out_dir / "my_devs"), str(traj_copy)]
+
+        with patch.object(sys, 'argv', test_args):
+            main()
+
+        expected = ["my_mean.dat", "my_devs.json", "my_devs_rmsd.png", "my_devs_rmsd_data.json"]
+        assert sorted(p.name for p in out_dir.iterdir()) == sorted(expected), "Outputs should have standardized names in the requested directory"
+
+        top_info, traj_info = describe(None, str(out_dir / "my_mean.dat"))
+        assert traj_info.nconfs == 1, "Mean should be a single configuration"
+
+        import json
+        with open(out_dir / "my_devs.json") as f:
+            rmsf = json.load(f)["RMSF (nm)"]
+        assert len(rmsf) == top_info.nbases, "RMSF overlay should have one value per particle"
+        with open(out_dir / "my_devs_rmsd_data.json") as f:
+            rmsd = json.load(f)["RMSD (nm)"]
+        _, full_info = describe(None, str(traj_copy))
+        assert len(rmsd) == full_info.nconfs, "RMSD order parameter should have one value per configuration"
+
     def test_main_default_output_filename(self, mini_traj_path, temp_output_dir, monkeypatch):
         """Test that main() uses default output filename 'mean.dat'."""
         monkeypatch.chdir(temp_output_dir)

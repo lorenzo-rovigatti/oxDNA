@@ -1,7 +1,7 @@
 import argparse
 from os import path
 from typing import Dict
-from oxDNA_analysis_tools.UTILS.RyeReader import strand_describe
+from oxDNA_analysis_tools.UTILS.RyeReader import strand_describe, set_extension
 from oxDNA_analysis_tools.UTILS.logger import log, logger_settings
 
 
@@ -98,7 +98,7 @@ def main():
     db = pairs2db(len(elems), pairs)
 
     if args.output:
-        out = args.output
+        out = set_extension(args.output, '.dbn', strip=['.db', '.txt'])
     else:
         log("No outfile provided, printing to screen")
         print(seq)

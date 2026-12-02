@@ -8,7 +8,7 @@ from json import dumps
 from oxDNA_analysis_tools.UTILS.constants import FIG_DPI
 from oxDNA_analysis_tools.UTILS.data_structures import Configuration, TopInfo, TrajInfo
 from oxDNA_analysis_tools.UTILS.oat_multiprocesser import oat_multiprocesser, get_chunk_size
-from oxDNA_analysis_tools.UTILS.RyeReader import describe, inbox, get_confs
+from oxDNA_analysis_tools.UTILS.RyeReader import describe, inbox, get_confs, set_extension, PLOT_EXTS
 from oxDNA_analysis_tools.align import svd_align
 import matplotlib.pyplot as plt
 import time
@@ -167,22 +167,20 @@ def main():
 
     #-o names the output file
     if args.output:
-        outfile = args.output[0].strip()
-        if not outfile.split(".")[-1] == 'json':
-            outfile += ".json"
+        outfile = set_extension(args.output[0], '.json')
     else: 
         outfile = "devs.json"
         log("No outfile name provided, defaulting to \"{}\"".format(outfile))
 
     #-r names the file to print the RMSD plot to
     if args.rmsd_plot:
-        plot_name = args.rmsd_plot[0]
+        plot_name = set_extension(args.rmsd_plot[0], '.png', keep=PLOT_EXTS)
     else:
         plot_name = 'rmsd.png'
 
     # -d names the file to print the RMSD data to
     if args.rmsd_data:
-        data_file = args.rmsd_data[0]
+        data_file = set_extension(args.rmsd_data[0], '.json')
     else:
         data_file = 'rmsd_op.json'
 

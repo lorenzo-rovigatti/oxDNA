@@ -8,6 +8,7 @@ from numpy import round, zeros_like
 from oxDNA_analysis_tools.UTILS.data_structures import TopInfo, TrajInfo
 from oxDNA_analysis_tools.UTILS.oat_multiprocesser import oat_multiprocesser
 from oxDNA_analysis_tools.UTILS.RyeReader import (
+    set_extension, CONF_EXTS,
     get_confs, describe, conf_to_str, _is_zstd_traj,
     _make_zstd_file_header
 )
@@ -91,7 +92,7 @@ def main():
 
     logger_settings.set_quiet(args.quiet)
     traj_file = args.trajectory
-    out = args.outfile
+    out = set_extension(args.outfile, '.dat', keep=CONF_EXTS)
 
     top_info, traj_info = describe(None, traj_file)
 

@@ -8,7 +8,7 @@ from collections import namedtuple
 from random import randrange
 from oxDNA_analysis_tools.align import svd_align
 from oxDNA_analysis_tools.UTILS.oat_multiprocesser import oat_multiprocesser
-from oxDNA_analysis_tools.UTILS.RyeReader import get_confs, describe, inbox, write_conf
+from oxDNA_analysis_tools.UTILS.RyeReader import get_confs, describe, inbox, write_conf, set_extension, CONF_EXTS
 from oxDNA_analysis_tools.UTILS.data_structures import Configuration, TopInfo, TrajInfo
 start_time = time.time()
 
@@ -171,7 +171,7 @@ def main():
 
     #-o names the output file
     if args.output:
-        outfile = args.output[0]
+        outfile = set_extension(args.output[0], '.dat', keep=CONF_EXTS)
     else:
         outfile = "mean.dat"
         log("No outfile name provided, defaulting to \"{}\"".format(outfile))
@@ -184,11 +184,11 @@ def main():
     # -d runs deviations.py after computing the mean
     if args.deviations:
         from oxDNA_analysis_tools import deviations
-        dev_file = args.deviations[0]
+        dev_file = set_extension(args.deviations[0], '.json')
         log("Launching compute_deviations")
 
         RMSDs, RMSFs = deviations.deviations(traj_info, top_info, mean_conf, indexes, ncpus)
-        deviations.output(RMSDs, RMSFs, dev_file, dev_file.split('.')[0]+"_rmsd.png", dev_file.split('.')[0]+"_rmsd_data.json")
+        deviations.output(RMSDs, RMSFs, dev_file, set_extension(dev_file, '.png', strip=['.json'], tag='_rmsd'), set_extension(dev_file, '.json', tag='_rmsd_data'))
 
 # This makes the script executable via the python interpreter since everything is inside the main() function.
 if __name__ == '__main__':

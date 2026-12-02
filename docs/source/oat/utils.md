@@ -128,6 +128,7 @@
     UTILS.RyeReader.strand_describe
     UTILS.RyeReader.get_input_parameter
     UTILS.RyeReader.inbox
+    UTILS.RyeReader.set_extension
     UTILS.RyeReader.write_conf
     UTILS.RyeReader.conf_to_str
     UTILS.RyeReader.get_top_string
@@ -142,6 +143,7 @@
 .. autofunction:: oxDNA_analysis_tools.UTILS.RyeReader.strand_describe
 .. autofunction:: oxDNA_analysis_tools.UTILS.RyeReader.get_input_parameter
 .. autofunction:: oxDNA_analysis_tools.UTILS.RyeReader.inbox
+.. autofunction:: oxDNA_analysis_tools.UTILS.RyeReader.set_extension
 .. autofunction:: oxDNA_analysis_tools.UTILS.RyeReader.write_conf
 .. autofunction:: oxDNA_analysis_tools.UTILS.RyeReader.conf_to_str
 .. autofunction:: oxDNA_analysis_tools.UTILS.RyeReader.get_top_string

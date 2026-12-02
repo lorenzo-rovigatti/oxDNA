@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import os
 from oxDNA_analysis_tools.UTILS.logger import log, logger_settings
+from oxDNA_analysis_tools.UTILS.RyeReader import set_extension
 import argparse
 from typing import List, Dict
 import numpy as np
@@ -130,7 +131,7 @@ def main():
     force_list = db_to_forcelist(db_str, stiff, reverse)
 
     if args.output:
-        outfile = args.output[0]
+        outfile = set_extension(args.output[0], '.txt')
         log("Writing forces to {}".format(outfile))
     else:
         outfile = "external_forces.txt"

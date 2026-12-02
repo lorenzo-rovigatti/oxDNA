@@ -5,7 +5,7 @@ from collections import namedtuple
 from copy import deepcopy
 from typing import List
 from oxDNA_analysis_tools.UTILS.oat_multiprocesser import oat_multiprocesser
-from oxDNA_analysis_tools.UTILS.RyeReader import get_confs, describe, strand_describe, conf_to_str, get_top_string
+from oxDNA_analysis_tools.UTILS.RyeReader import get_confs, describe, strand_describe, conf_to_str, get_top_string, set_extension, CONF_EXTS
 from oxDNA_analysis_tools.UTILS.data_structures import Configuration, System, TopInfo, TrajInfo
 
 
@@ -25,7 +25,7 @@ def compute(ctx:ComputeContext, chunk_size:int, chunk_id:int):
     return [''.join(out) for out in outstr]
 
 def write_topologies(system:System, indexes:List[List[int]], outfiles:List[str], old_format=False):
-    top_names = [o+ ".top" for o in outfiles]
+    top_names = [set_extension(o, '.top', strip=CONF_EXTS) for o in outfiles]
     for idx, top_name in zip(indexes, top_names):
         idx = set(idx)
         new_sys = deepcopy(system)
@@ -58,7 +58,7 @@ def subset(traj_info:TrajInfo, top_info:TopInfo, system:System, indexes:List[Lis
     # Create a ComputeContext which defines the problem to pass to the worker processes 
     ctx = ComputeContext(traj_info, top_info, indexes)
 
-    dat_names = [o+ ".dat" for o in outfiles]
+    dat_names = [set_extension(o, '.dat', strip=['.top'], keep=CONF_EXTS) for o in outfiles]
     files = [open(f, 'w+') for f in dat_names]
     def callback(i, r):
         for f, subset in zip(files, r):

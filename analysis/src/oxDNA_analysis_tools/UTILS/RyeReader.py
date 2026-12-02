@@ -3,7 +3,7 @@ import numpy as np
 import pickle
 import re
 from os.path import exists, abspath
-from typing import List, Tuple, Iterator, Union
+from typing import List, Tuple, Iterator, Union, Iterable
 import os
 import zstandard as zstd
 from .data_structures import *
@@ -728,6 +728,64 @@ def inbox(conf:Configuration, center:bool=True, centerpoint:Union[str,np.ndarray
 ####################################################################################
 ##########                             FILE WRITERS                       ##########
 ####################################################################################
+
+# Extensions of oxDNA configuration/trajectory files that oxView recognizes.
+CONF_EXTS = ('.dat', '.conf', '.oxdna')
+# Image formats that matplotlib's savefig can write.
+PLOT_EXTS = ('.png', '.pdf', '.svg', '.svgz', '.jpg', '.jpeg', '.eps', '.ps', '.tif', '.tiff', '.webp', '.pgf')
+
+def set_extension(path:str, ext:str, strip:Iterable[str]=(), keep:Iterable[str]=(), tag:str='') -> str:
+    """
+        Standardize the extension of an output file name.
+
+        One trailing extension (case-insensitive) is removed if it is ``ext`` or one of ``strip``,
+        then ``tag`` and ``ext`` are appended. If the name instead ends with one of ``keep``,
+        that extension is preserved (and ``tag`` is inserted before it).
+        The directory part of the path is never modified.
+
+        Examples:
+            ``set_extension('devs', '.json')`` -> ``'devs.json'``
+
+            ``set_extension('devs.json', '.json')`` -> ``'devs.json'``
+
+            ``set_extension('rmsd.svg', '.png', keep=PLOT_EXTS, tag='_hist')`` -> ``'rmsd_hist.svg'``
+
+            ``set_extension('out/sub.dat', '.top', strip=CONF_EXTS)`` -> ``'out/sub.top'``
+
+        Parameters:
+            path (str) : The file name provided by the user (or a default)
+            ext (str) : The extension to apply, with or without the leading '.'. If empty, the extension is only stripped.
+            strip (Iterable[str]) : (optional) Other extensions that are replaced by ``ext``
+            keep (Iterable[str]) : (optional) Extensions that are acceptable as-is and are not replaced
+            tag (str) : (optional) Text to insert between the file stem and the extension
+
+        Returns:
+            str : The file name with the standardized extension
+    """
+    def _dot(e:str) -> str:
+        return e if e.startswith('.') or e == '' else '.' + e
+
+    path = path.strip()
+    ext = _dot(ext)
+    head, name = os.path.split(path)
+    lname = name.lower()
+
+    def _match(exts) -> str:
+        # Longest match first so that e.g. '.tar.gz' wins over '.gz'
+        for e in sorted((_dot(e) for e in exts if e), key=len, reverse=True):
+            if len(name) > len(e) and lname.endswith(e.lower()):
+                return name[-len(e):]
+        return ''
+
+    kept = _match(keep)
+    if kept:
+        stem, out_ext = name[:-len(kept)], kept
+    else:
+        removed = _match(list(strip) + [ext])
+        stem = name[:-len(removed)] if removed else name
+        out_ext = ext
+
+    return os.path.join(head, stem + tag + out_ext)
 
 def write_conf(path:str, conf:Configuration, append:bool=False, include_vel:bool=True,
                compress:bool=False, level:int=3) -> None:

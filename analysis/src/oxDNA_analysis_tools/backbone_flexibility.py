@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 from oxDNA_analysis_tools.UTILS.constants import FIG_DPI
 from oxDNA_analysis_tools.UTILS.data_structures import System, TopInfo, TrajInfo
 from oxDNA_analysis_tools.UTILS.oat_multiprocesser import oat_multiprocesser
-from oxDNA_analysis_tools.UTILS.RyeReader import get_confs, describe, strand_describe
+from oxDNA_analysis_tools.UTILS.RyeReader import get_confs, describe, strand_describe, set_extension, PLOT_EXTS
 
 import time
 start_time = time.time()
@@ -147,7 +147,7 @@ def main():
     dihedrals = dihedrals.tolist()
 
     if args.output:
-        out = args.output[0]
+        out = set_extension(args.output[0], '.png', keep=PLOT_EXTS)
     else:
         out = "ramachandran.png"
         log("No output file specified, writing to {}".format(out))
@@ -162,7 +162,7 @@ def main():
     log("Wrote plot to {}".format(out))
 
     if args.data:
-        out = args.data[0]
+        out = set_extension(args.data[0], '.json')
         with open(out, "w") as f:
             f.write(dumps({
                 "torsions": torsions,

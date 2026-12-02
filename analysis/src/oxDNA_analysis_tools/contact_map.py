@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 from oxDNA_analysis_tools.UTILS.logger import log, logger_settings
 from collections import namedtuple
 from oxDNA_analysis_tools.UTILS.constants import FIG_DPI
-from oxDNA_analysis_tools.UTILS.RyeReader import describe, get_confs
+from oxDNA_analysis_tools.UTILS.RyeReader import describe, get_confs, set_extension, PLOT_EXTS
 from oxDNA_analysis_tools.UTILS.data_structures import TopInfo, TrajInfo
 from oxDNA_analysis_tools.UTILS.oat_multiprocesser import oat_multiprocesser
 from oxDNA_analysis_tools.config import check
@@ -69,7 +69,7 @@ def cli_parser(prog="contact_map.py"):
     parser = argparse.ArgumentParser(prog = prog, description="Calculate and display the contact map for a structure")
     parser.add_argument('trajectory', type=str, nargs=1, help="The file containing the configurations of which the contact map is needed")
     parser.add_argument('-g', '--plot', metavar='graph', dest='graph', nargs=1, type=str, help='Filename for the plot')
-    parser.add_argument('-d', '--data', metavar='data', dest='data', nargs=1, help='The name of the file to save the contact map as a pickle.')
+    parser.add_argument('-d', '--data', metavar='data', dest='data', nargs=1, help='The name of the file to save the contact map to as a numpy array (.npy).')
     parser.add_argument('-p', '--parallel', metavar='num_cpus', nargs=1, type=int, dest='parallel', help="(optional) How many cores to use")
     parser.add_argument('-q', '--quiet', metavar='quiet', dest='quiet', action='store_const', const=True, default=False, help="Don't print 'INFO' messages to stderr")
     return parser
@@ -93,7 +93,7 @@ def main():
 
     # Plot the contact map
     if args.graph:
-        graph_name = args.graph[0]
+        graph_name = set_extension(args.graph[0], '.png', keep=PLOT_EXTS)
     else:
         log("No graph name provided, defaulting to 'contact_map.png'")
         graph_name = "contact_map.png"
@@ -115,10 +115,10 @@ def main():
 
     # Save the contact map as a pickle
     if args.data:
-        data_name = args.data[0]
+        data_name = set_extension(args.data[0], '.npy', strip=['.pkl'])
     else:
-        log("No data name provided, defaulting to 'contact_map.pkl'")
-        data_name = "contact_map.pkl"
+        log("No data name provided, defaulting to 'contact_map.npy'")
+        data_name = "contact_map.npy"
     log("Saving contact map to '{}'".format(data_name))
     np.save(data_name, distances)
 

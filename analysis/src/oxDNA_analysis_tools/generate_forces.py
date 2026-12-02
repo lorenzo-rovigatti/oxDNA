@@ -1,6 +1,7 @@
 import os
 import argparse
 from oxDNA_analysis_tools.UTILS.logger import log, logger_settings
+from oxDNA_analysis_tools.UTILS.RyeReader import set_extension
 import oxpy
 
 def cli_parser(prog="generate_forces.py"):
@@ -28,13 +29,13 @@ def main():
 
     #-o names the output file
     if args.output:
-        outfile = args.output[0]
+        outfile = set_extension(args.output[0], '.txt')
     else: 
         outfile = "forces.txt"
         log("No outfile name provided, defaulting to \"{}\"".format(outfile))
 
     if args.pairs:
-        pairsfile = args.pairs[0]
+        pairsfile = set_extension(args.pairs[0], '.txt')
     else:
         pairsfile = False
 
