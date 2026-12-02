@@ -9,7 +9,7 @@ import oxpy
 from oxDNA_analysis_tools.UTILS.constants import FIG_DPI
 from oxDNA_analysis_tools.UTILS.data_structures import TopInfo, TrajInfo
 from oxDNA_analysis_tools.UTILS.oat_multiprocesser import oat_multiprocesser, get_chunk_size
-from oxDNA_analysis_tools.UTILS.RyeReader import describe, get_input_parameter
+from oxDNA_analysis_tools.UTILS.RyeReader import describe, get_input_parameter, set_extension, PLOT_EXTS
 from oxDNA_analysis_tools.UTILS.logger import log, logger_settings
 
 import time
@@ -172,14 +172,12 @@ def main():
     traj_file = args.trajectory
     designfile = args.designed_pairs
     if args.outfile:
-        outfile = args.outfile
-        outfile = outfile.removesuffix(".json")+".json"
+        outfile = set_extension(args.outfile, '.json')
     else:
         outfile = 'bonds.json'
         log("No oxView name provided, defaulting to \"{}\"".format(outfile))
     if args.traj_plot:
-        plotfile = args.traj_plot
-        plotfile = plotfile.removesuffix(".png")+".png"
+        plotfile = set_extension(args.traj_plot, '.png', keep=PLOT_EXTS)
     else:
         plotfile = 'bonds.png'
         log("No bond plot name provided, defaulting to \"{}\"".format(plotfile))
@@ -209,7 +207,7 @@ def main():
     print("\nSummary:\navg bonds: {}\navg correct bonds: {}/{}\navg missbonds: {}".format(np.mean(total_bonds),np.mean(correct_bonds), len(pairs), np.mean(incorrect_bonds)))
 
     if args.data_file:
-        data_file = args.data_file.removesuffix(".json")+".json"
+        data_file = set_extension(args.data_file, '.json')
         with open(data_file, 'w+') as f:
             dump(
                 {

@@ -10,7 +10,7 @@ import matplotlib.pyplot as plt
 from oxDNA_analysis_tools.UTILS.constants import FIG_DPI
 from oxDNA_analysis_tools.UTILS.data_structures import TopInfo, TrajInfo
 from oxDNA_analysis_tools.UTILS.oat_multiprocesser import get_chunk_size, oat_multiprocesser
-from oxDNA_analysis_tools.UTILS.RyeReader import describe, get_confs
+from oxDNA_analysis_tools.UTILS.RyeReader import describe, get_confs, set_extension, PLOT_EXTS
 from oxDNA_analysis_tools.UTILS.logger import log, logger_settings
 
 import time
@@ -150,7 +150,7 @@ def main():
 
     #-o names the output file
     if args.output:
-        outfile = args.output[0]
+        outfile = set_extension(args.output[0], '.png', keep=PLOT_EXTS)
     else: 
         log("No outfile name provided, defaulting to \"distance.png\"")
         outfile = "distance.png"
@@ -201,12 +201,11 @@ def main():
     # -d will dump the distances as json files for loading with the trajectories in oxView
     if args.data:
         from json import dump
-        base = args.data[0][:-5] if args.data[0].endswith('.json') else args.data[0]
         if len(trajectories) > 1:
             log("distance lists from separate trajectories are printed to separate files for oxView compatibility.  Trajectory numbers will be appended to your provided data file name.")
-            file_names = ["{}_{}.json".format(base, i) for i,_ in enumerate(trajectories)]
+            file_names = [set_extension(args.data[0], '.json', tag=f'_{i}') for i,_ in enumerate(trajectories)]
         else:
-            file_names = [base+'.json']
+            file_names = [set_extension(args.data[0], '.json')]
         names_by_traj = [['{}-{}'.format(p1, p2) for p1, p2 in zip(p1l, p2l)] for p1l, p2l in zip(p1ss, p2ss)]
         
         for file_name, ns, dist_list in zip(file_names, names_by_traj, distances):
@@ -250,16 +249,12 @@ def main():
     [print("{:.2f}\t".format(m), end='') for m in [i for sl in medians for i in sl]]
     print("")
 
-    base, ext = os.path.splitext(outfile)
-    if not ext:
-        ext = '.png'
-        outfile = base + ext
 
     #make a histogram
     if hist == True:
         if lineplt == True:
             #if making two plots, automatically append the plot type to the output file name
-            out = base+"_hist"+ext
+            out = set_extension(outfile, '.png', keep=PLOT_EXTS, tag='_hist')
         else:
             out = outfile
         bins = np.linspace(np.floor(lower-(lower*0.1)), np.ceil(upper+(upper*0.1)), 60)
@@ -280,7 +275,7 @@ def main():
     if lineplt == True:
         if hist == True:
             #if making two plots, automatically append the plot type to the output file name
-            out = base+"_traj"+ext
+            out = set_extension(outfile, '.png', keep=PLOT_EXTS, tag='_traj')
         else:
             out = outfile
         graph_count = 0

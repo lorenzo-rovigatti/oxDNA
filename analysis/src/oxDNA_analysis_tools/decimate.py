@@ -6,7 +6,7 @@ from copy import deepcopy
 from oxDNA_analysis_tools.UTILS.logger import log, logger_settings
 from typing import Union
 from oxDNA_analysis_tools.UTILS.oat_multiprocesser import oat_multiprocesser
-from oxDNA_analysis_tools.UTILS.RyeReader import describe, get_confs, conf_to_str, _is_zstd_traj, _ZSTD_HEADER_SIZE
+from oxDNA_analysis_tools.UTILS.RyeReader import describe, get_confs, conf_to_str, _is_zstd_traj, _ZSTD_HEADER_SIZE, set_extension, CONF_EXTS
 import mmap
 
 def decimate(traj: str, outfile: str, start: int, stop: int, stride: int):
@@ -59,7 +59,7 @@ def main():
 
     #Parse command line arguments
     traj = args.traj
-    outfile = args.outfile
+    outfile = set_extension(args.outfile, '.dat', keep=CONF_EXTS)
     start = args.start
     stop = args.stop
     stride = args.stride

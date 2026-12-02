@@ -8,6 +8,7 @@ from collections import namedtuple
 from oxDNA_analysis_tools.UTILS.data_structures import Configuration
 from oxDNA_analysis_tools.UTILS.oat_multiprocesser import oat_multiprocesser
 from oxDNA_analysis_tools.UTILS.RyeReader import (
+    set_extension, CONF_EXTS,
     get_confs, describe, inbox, conf_to_str,
     _is_zstd_traj, _make_zstd_file_header
 )
@@ -165,7 +166,7 @@ def main():
     #Parse command line arguments
     logger_settings.set_quiet(args.quiet)
     traj_file = args.traj[0]
-    outfile = args.outfile[0]
+    outfile = set_extension(args.outfile[0], '.dat', keep=CONF_EXTS)
     top_info, traj_info = describe(None, traj_file)
 
     #-r will make it align to a provided .dat file instead of the first configuration

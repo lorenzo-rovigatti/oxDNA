@@ -170,7 +170,8 @@ class TestMain:
 
         # Check files exist
         assert graph_file.exists(), "Graph file should be created"
-        assert Path(str(data_file) + ".npy").exists(), "Data file should be created (as .npy)"
+        assert data_file.with_suffix(".npy").exists(), "Data file should be created with .pkl replaced by .npy"
+        assert not Path(str(data_file) + ".npy").exists(), "Extension should be replaced, not appended"
 
     def test_main_default_filenames(self, mini_traj_path, temp_output_dir, monkeypatch):
         """Test main() uses default filenames."""
@@ -186,7 +187,7 @@ class TestMain:
 
         # Check default files exist
         assert (temp_output_dir / "contact_map.png").exists(), "Default graph should be created"
-        assert (temp_output_dir / "contact_map.pkl.npy").exists(), "Default data should be created"
+        assert (temp_output_dir / "contact_map.npy").exists(), "Default data should be created"
 
     def test_main_data_file_loadable(self, mini_traj_path, temp_output_dir, monkeypatch):
         """Test that saved data file can be loaded and has correct shape."""
@@ -203,6 +204,6 @@ class TestMain:
             main()
 
         # Load and verify
-        loaded = np.load(str(data_file) + ".npy")
+        loaded = np.load(data_file.with_suffix(".npy"))
         top_info, _ = describe(None, str(traj_copy))
         assert loaded.shape == (top_info.nbases, top_info.nbases), "Loaded data should have correct shape"

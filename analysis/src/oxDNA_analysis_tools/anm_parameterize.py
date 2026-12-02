@@ -4,7 +4,7 @@ import json
 import argparse
 from oxDNA_analysis_tools.UTILS.data_structures import Configuration
 from oxDNA_analysis_tools.pca import align_positions
-from oxDNA_analysis_tools.UTILS.RyeReader import describe, linear_read, inbox, get_confs
+from oxDNA_analysis_tools.UTILS.RyeReader import describe, linear_read, inbox, get_confs, set_extension
 
 # calculate the position of the super particle
 def mean_pos(conf,idxs):
@@ -72,7 +72,7 @@ def cli_parser(prog="anm_parameterize.py"):
     parser.add_argument('index_file', type=str, help="Index file describing what Bases belong to which Super particle.")
     parser.add_argument('mean_file', type=str,  help="Reference configuration")
     parser.add_argument('trajectory', type=str,  help="Trajectory to evaluate")
-    parser.add_argument('out_file', type=str, help="Output par file name")
+    parser.add_argument('out_file', type=str, help="Name of the oxView overlay file (.json) to write the per-particle RMSFs to")
     return parser
 
 def main():
@@ -100,7 +100,8 @@ def main():
     #Format for json output
     dict = {"RMSF (nm)": rmsf.tolist()}
 
-    with open(args.out_file, 'w') as f:
+    out_file = set_extension(args.out_file, '.json')
+    with open(out_file, 'w') as f:
         json.dump(dict, f)
 
 if __name__ == '__main__':

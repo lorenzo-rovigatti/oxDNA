@@ -4,7 +4,7 @@ from typing import Tuple, List, Union
 import numpy as np
 import argparse
 import os
-from oxDNA_analysis_tools.UTILS.RyeReader import get_confs, describe, inbox, write_conf, write_conf
+from oxDNA_analysis_tools.UTILS.RyeReader import get_confs, describe, inbox, write_conf, write_conf, set_extension, CONF_EXTS
 from oxDNA_analysis_tools.UTILS.data_structures import Configuration, TopInfo, TrajInfo
 from oxDNA_analysis_tools.UTILS.oat_multiprocesser import oat_multiprocesser
 from oxDNA_analysis_tools.align import svd_align
@@ -138,7 +138,7 @@ def main():
 
     #-o names the output file
     if args.output:
-        outfile = args.output[0].strip()
+        outfile = set_extension(args.output[0], '.dat', keep=CONF_EXTS)
     else: 
         outfile = "centroid.dat"
         log("No outfile name provided, defaulting to \"{}\"".format(outfile))

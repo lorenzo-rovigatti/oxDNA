@@ -9,6 +9,7 @@ import argparse
 import os
 from typing import List, Tuple
 from oxDNA_analysis_tools.UTILS.logger import log, logger_settings
+from oxDNA_analysis_tools.UTILS.RyeReader import set_extension
 
 def cli_parser(prog="forces2pairs"):
     parser = argparse.ArgumentParser(prog = prog, description="Convert an external force file to a list of particle pairs")
@@ -52,7 +53,7 @@ def main():
     infile = args.force_file[0]
 
     try:
-        out = args.output[0]
+        out = set_extension(args.output[0], '.txt')
     except:
         log("No outfile provided, defaulting to pairs.txt")
         out = 'pairs.txt'

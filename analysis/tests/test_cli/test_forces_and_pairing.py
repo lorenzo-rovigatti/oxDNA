@@ -760,7 +760,13 @@ class TestCLIMain:
         with patch.object(sys, 'argv', test_args):
             forces2db_main()
 
-        assert output_file.exists(), "Output file should be created"
+        # .db is replaced by the standard dot-bracket extension
+        assert not output_file.exists(), "The .db extension should be replaced"
+        dbn_file = output_file.with_suffix(".dbn")
+        assert dbn_file.exists(), "Output file should be created with the .dbn extension"
+        lines = dbn_file.read_text().split()
+        assert len(lines) == 2 and len(lines[0]) == len(lines[1]), "Output should be a sequence and an equal-length dot-bracket"
+        assert set(lines[1]) <= set(".()"), "Second line should be a dot-bracket string"
 
     def test_pairs2db_main(self, temp_output_dir, old_top_path, sample_pairs_file_content):
         """Test pairs2db main() creates output file."""
@@ -782,7 +788,13 @@ class TestCLIMain:
         with patch.object(sys, 'argv', test_args):
             pairs2db_main()
 
-        assert output_file.exists(), "Output file should be created"
+        # .db is replaced by the standard dot-bracket extension
+        assert not output_file.exists(), "The .db extension should be replaced"
+        dbn_file = output_file.with_suffix(".dbn")
+        assert dbn_file.exists(), "Output file should be created with the .dbn extension"
+        lines = dbn_file.read_text().split()
+        assert len(lines) == 2 and len(lines[0]) == len(lines[1]), "Output should be a sequence and an equal-length dot-bracket"
+        assert set(lines[1]) <= set(".()"), "Second line should be a dot-bracket string"
 
 
 # =============================================================================

@@ -3,6 +3,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import os
 from oxDNA_analysis_tools.UTILS.logger import log, logger_settings
+from oxDNA_analysis_tools.UTILS.RyeReader import set_extension, PLOT_EXTS
 from oxDNA_analysis_tools.UTILS.constants import FIG_DPI
 
 def cli_parser(prog="plot_energy.py"):
@@ -26,7 +27,7 @@ def main():
 
     #-o names the output file
     if args.output:
-        outfile = args.output[0]
+        outfile = set_extension(args.output[0], '.png', keep=PLOT_EXTS)
     else:
         outfile = 'energy.png'
 
@@ -64,7 +65,7 @@ def main():
 
     if outfile and hist == True:
         if line == True:
-            out = outfile[:outfile.find(".")]+"_hist"+outfile[outfile.find("."):]
+            out = set_extension(outfile, '.png', keep=PLOT_EXTS, tag='_hist')
         else:
             out = outfile
     
@@ -88,7 +89,7 @@ def main():
     if outfile and line == True:
         if hist == True:
             plt.clf()
-            out = outfile[:outfile.find(".")]+"_traj"+outfile[outfile.find("."):]
+            out = set_extension(outfile, '.png', keep=PLOT_EXTS, tag='_traj')
         else:
             out = outfile
         

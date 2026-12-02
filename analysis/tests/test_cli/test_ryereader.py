@@ -37,6 +37,9 @@ from oxDNA_analysis_tools.UTILS.RyeReader import (
     conf_to_str,
     write_top,
     get_top_string,
+    set_extension,
+    CONF_EXTS,
+    PLOT_EXTS,
 )
 from oxDNA_analysis_tools.UTILS.data_structures import (
     Chunk,
@@ -658,6 +661,54 @@ class TestInbox:
 # =============================================================================
 # Write Conf Tests
 # =============================================================================
+
+class TestSetExtension:
+    """Tests for set_extension(), which standardizes output file names."""
+
+    @pytest.mark.parametrize("path, ext, kwargs, expected", [
+        # Missing extension is added; existing one is not doubled; case-insensitive; leading '.' optional
+        ("devs", ".json", {}, "devs.json"),
+        ("devs.json", ".json", {}, "devs.json"),
+        ("devs.JSON", "json", {}, "devs.json"),
+        # Whitespace is trimmed and directories (even ones containing dots) are untouched
+        ("  out/devs  ", ".json", {}, os.path.join("out", "devs.json")),
+        ("a.b/devs", ".json", {}, os.path.join("a.b", "devs.json")),
+        # Only listed extensions are stripped, and only one of them
+        ("pairs.db", ".dbn", {"strip": [".db", ".txt"]}, "pairs.dbn"),
+        ("pairs.txt", ".dbn", {"strip": [".db", ".txt"]}, "pairs.dbn"),
+        ("pairs.csv", ".dbn", {"strip": [".db", ".txt"]}, "pairs.csv.dbn"),
+        ("devs.json.json", ".json", {}, "devs.json.json"),
+        # keep: acceptable extensions are preserved, otherwise the default is applied
+        ("rmsd.svg", ".png", {"keep": PLOT_EXTS}, "rmsd.svg"),
+        ("rmsd.PDF", ".png", {"keep": PLOT_EXTS}, "rmsd.PDF"),
+        ("rmsd", ".png", {"keep": PLOT_EXTS}, "rmsd.png"),
+        ("aligned.conf", ".dat", {"keep": CONF_EXTS}, "aligned.conf"),
+        ("aligned.traj", ".dat", {"keep": CONF_EXTS}, "aligned.traj.dat"),
+        # tag is inserted before the (kept or applied) extension
+        ("dist.svg", ".png", {"keep": PLOT_EXTS, "tag": "_hist"}, "dist_hist.svg"),
+        ("dist", ".png", {"keep": PLOT_EXTS, "tag": "_traj"}, "dist_traj.png"),
+        ("pc.json", ".json", {"tag": "0"}, "pc0.json"),
+        # Derived files with a different extension
+        ("sub.dat", ".top", {"strip": CONF_EXTS}, "sub.top"),
+        ("sub.top", ".dat", {"strip": [".top"], "keep": CONF_EXTS}, "sub.dat"),
+        # Empty ext only strips
+        ("struct.pdb", "", {"strip": [".pdb", ".cif"]}, "struct"),
+        ("struct", "", {"strip": [".pdb", ".cif"]}, "struct"),
+        # A name that is only an extension is never reduced to an empty stem
+        (".json", ".json", {}, ".json.json"),
+        # Longest matching extension wins
+        ("x.tar.gz", ".zip", {"strip": [".gz", ".tar.gz"]}, "x.zip"),
+    ])
+    def test_set_extension(self, path, ext, kwargs, expected):
+        assert set_extension(path, ext, **kwargs) == expected
+
+    def test_idempotent(self):
+        """Applying the same rule twice must not change the result."""
+        for name in ["a", "a.json", "a.png", "a.svg", "d/a.dat", "a.conf"]:
+            for ext, kw in [(".json", {}), (".png", {"keep": PLOT_EXTS}), (".dat", {"keep": CONF_EXTS})]:
+                once = set_extension(name, ext, **kw)
+                assert set_extension(once, ext, **kw) == once
+
 
 class TestWriteConf:
     """Tests for write_conf() and conf_to_str() functions."""

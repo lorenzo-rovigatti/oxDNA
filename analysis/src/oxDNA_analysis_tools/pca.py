@@ -10,7 +10,7 @@ from oxDNA_analysis_tools.UTILS.data_structures import Configuration, TopInfo, T
 from oxDNA_analysis_tools.UTILS.oat_multiprocesser import oat_multiprocesser, get_chunk_size
 from oxDNA_analysis_tools.config import check
 from oxDNA_analysis_tools.UTILS.constants import FIG_DPI
-from oxDNA_analysis_tools.UTILS.RyeReader import get_confs, describe, inbox
+from oxDNA_analysis_tools.UTILS.RyeReader import get_confs, describe, inbox, set_extension
 from oxDNA_analysis_tools.UTILS.logger import log, logger_settings
 
 import time
@@ -196,7 +196,7 @@ def main():
 
     traj_file = args.trajectory[0]
     mean_file = args.meanfile[0]
-    outfile = args.outfile[0]
+    outfile = set_extension(args.outfile[0], '.json')
     parallel = args.parallel
 
     # Get inputfile metadata
@@ -238,7 +238,7 @@ def main():
                         )
     log("Printing oxView overlays for the first {} components.".format(N))
     for i in range(0, N): #how many eigenvalues do you want?
-        f = outfile.removesuffix(".json")+str(i)+".json"
+        f = set_extension(outfile, '.json', tag=str(i))
         out = np.sqrt(evalues[i])*evectors[i]
 
         with catch_warnings(): #this produces an annoying warning about casting complex values to real values that is not relevant

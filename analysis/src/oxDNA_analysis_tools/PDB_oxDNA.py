@@ -13,7 +13,7 @@ from oxDNA_analysis_tools.UTILS.pdb import (
     FROM_OXDNA_TO_ANGSTROM as OXDNA_TO_ANGSTROM,
     FROM_ANGSTROM_TO_OXDNA as ANGSTROM_TO_OXDNA,
 )
-from oxDNA_analysis_tools.UTILS.RyeReader import write_conf, write_top
+from oxDNA_analysis_tools.UTILS.RyeReader import write_conf, write_top, set_extension, CONF_EXTS
 from oxDNA_analysis_tools.UTILS.data_structures import Configuration, System, Strand, Monomer
 
 # ── Vectorised geometry helpers ───────────────────────────────────────────────
@@ -615,8 +615,8 @@ def main():
 
     for i, (conf, sys) in enumerate(zip(configs, systems)):
         sysn = '' if len(configs) == 1 else f'_{i}'
-        outtop = outbase + sysn + '.top'
-        outdat = outbase + sysn + '.dat'
+        outtop = set_extension(outbase, '.top', strip=CONF_EXTS + ('.pdb',), tag=sysn)
+        outdat = set_extension(outbase, '.dat', strip=['.top', '.pdb'], keep=CONF_EXTS, tag=sysn)
         write_top(outtop, sys)
         write_conf(outdat, conf)
         log(f"Wrote outfiles {outtop}, {outdat}")

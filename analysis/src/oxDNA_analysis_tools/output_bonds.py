@@ -8,7 +8,7 @@ from oxDNA_analysis_tools.UTILS.logger import log, logger_settings
 from collections import namedtuple
 from oxDNA_analysis_tools.UTILS.data_structures import TopInfo, TrajInfo
 from oxDNA_analysis_tools.UTILS.oat_multiprocesser import oat_multiprocesser, get_chunk_size
-from oxDNA_analysis_tools.UTILS.RyeReader import describe, get_input_parameter
+from oxDNA_analysis_tools.UTILS.RyeReader import describe, get_input_parameter, set_extension
 import oxpy
 
 start_time = time.time()
@@ -228,10 +228,7 @@ def output_bonds(traj_info:TrajInfo, top_info:TopInfo, inputfile:str,
         traj_fhs = {}
         if traj_view:
             for i, potential in enumerate(active_names):
-                if '.json' in traj_view:
-                    fname = '.'.join(traj_view.split('.')[:-1]) + "_" + potential + '.json'
-                else:
-                    fname = traj_view + "_" + potential + '.json'
+                fname = set_extension(traj_view, '.json', tag='_' + potential)
                 fh = open(fname, 'w')
                 fh.write('{{\n"{} ({})": [\n'.format(potential, units))
                 traj_fhs[i] = [fname, fh, True]
@@ -355,7 +352,7 @@ def main():
         visualize = False
 
     traj_view = args.traj_view[0] if args.traj_view else None
-    data_file = args.data_file[0] if args.data_file else None
+    data_file = set_extension(args.data_file[0], '.txt') if args.data_file else None
     fields = args.fields  # list of field name strings, or None
 
     if args.parallel:
@@ -409,10 +406,7 @@ def main():
     # -v output: write mean per-nucleotide energies as oxView JSON files
     if visualize:
         for i, potential in enumerate(pot_names):
-            if '.json' in outfile:
-                fname = '.'.join(outfile.split('.')[:-1])+"_"+potential+'.json'
-            else:
-                fname = outfile+"_"+potential+'.json'
+            fname = set_extension(outfile, '.json', tag='_' + potential)
             with open(fname, 'w+') as f:
                 f.write("{{\n\"{} ({})\" : [".format(potential, units))
                 f.write(', '.join([str(x) for x in energies[:,i]]))
