@@ -137,6 +137,66 @@ class TestWriteTopologies:
         assert n_particles == 10, "Topology should have 10 particles"
 
 
+    def test_write_topologies_circular_warnings(self, temp_output_dir, monkeypatch):
+        """Only genuinely circular strands warn, and partially kept ones become linear (both topology formats)."""
+        # log() writes to the stderr object bound when the logger was imported, so capture it directly
+        import io
+        from oxDNA_analysis_tools.UTILS import logger
+        log_buf = io.StringIO()
+        monkeypatch.setattr(logger, "stderr", log_buf)
+
+        def read_log():
+            out = log_buf.getvalue()
+            log_buf.seek(0)
+            log_buf.truncate()
+            return out
+
+        new_top = temp_output_dir / "mixed_new.top"
+        new_top.write_text(
+            "20 2 5->3\n"
+            "ACGTACGTAC id=1 type=DNA circular=false\n"   # IDs 0-9
+            "TTTTTGGGGG id=2 type=DNA circular=true\n"    # IDs 10-19
+        )
+        system, _ = strand_describe(str(new_top))
+        read_log()
+
+        # Linear strands only (whole and partial): no circular warning
+        write_topologies(system, [list(range(3, 8))], [str(temp_output_dir / "lin")])
+        assert "ircular" not in read_log(), "Linear strands of a new-style topology must not be reported as circular"
+
+        # Whole circular strand: no warning and still circular
+        whole = write_topologies(system, [list(range(10, 20))], [str(temp_output_dir / "whole")])[0]
+        assert "ircular" not in read_log(), "A fully kept circular strand is not cut"
+        whole_sys, _ = strand_describe(whole)
+        assert [st.is_circular() for st in whole_sys] == [True]
+        assert whole_sys.strands[0].monomers[0].n5 == whole_sys.strands[0].monomers[-1].id, "Circular strand ends should still be bonded"
+
+        # Partial circular strand: one warning, written as linear with free ends
+        part = write_topologies(system, [list(range(0, 15))], [str(temp_output_dir / "part")])[0]
+        err = read_log()
+        assert err.count("Circular strand") == 1 and "strand 2 " in err, "Exactly the cut circular strand should warn"
+        part_sys, _ = strand_describe(part)
+        assert [st.is_circular() for st in part_sys] == [False, False], "Cut circular strand must be written as linear"
+        assert [len(st) for st in part_sys] == [10, 5]
+        assert part_sys.strands[1].monomers[0].n5 is None and part_sys.strands[1].monomers[-1].n3 is None
+        assert system.strands[1].is_circular(), "The input system must not be modified"
+
+        # Old-style topology: linear strands give no warning, circular strand is detected
+        old_top = temp_output_dir / "mixed_old.top"
+        old_lines = ["8 2"]
+        old_lines += [f"1 A {-1 if i == 0 else i-1} {-1 if i == 3 else i+1}" for i in range(4)]   # linear, IDs 0-3
+        old_lines += [f"2 T {7 if i == 4 else i-1} {4 if i == 7 else i+1}" for i in range(4, 8)]  # circular, IDs 4-7
+        old_top.write_text("\n".join(old_lines) + "\n")
+        old_sys, _ = strand_describe(str(old_top))
+        assert [st.is_circular() for st in old_sys] == [False, True]
+        read_log()
+        write_topologies(old_sys, [list(range(4))], [str(temp_output_dir / "old_lin")], old_format=True)
+        assert "ircular" not in read_log()
+        write_topologies(old_sys, [list(range(8))], [str(temp_output_dir / "old_all")], old_format=True)
+        err = read_log()
+        assert "strand 2 " in err and "strand 1 " not in err, "The circular old-style strand should be reported as written linear"
+
+
 # =============================================================================
 # API Tests - subset() function
 # =============================================================================

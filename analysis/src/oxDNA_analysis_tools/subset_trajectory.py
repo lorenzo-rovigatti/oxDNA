@@ -30,10 +30,17 @@ def write_topologies(system:System, indexes:List[List[int]], outfiles:List[str],
         idx = set(idx)
         new_sys = deepcopy(system)
         for s in new_sys:
-            if s[0].n3 != None and s[0].id != s[-1].n5:
-                log(f"Strand {s.id} is circular. Subsetting the trajectory will cut circular strands", level='warning')
-            s.monomers = [n for n in s if n.id in idx]
-            
+            kept = [n for n in s if n.id in idx]
+            # Use the strand attribute rather than n3/n5 of the first/last monomer:
+            # which end comes first depends on the topology format.
+            if s.is_circular() and len(kept) > 0:
+                if len(kept) < len(s):
+                    log(f"Circular strand {s.id} is only partially included in {top_name}, it will be written as a linear strand", level='warning')
+                    s.circular = False
+                elif old_format:
+                    log(f"The old topology format cannot represent circular strands, strand {s.id} will be written as a linear strand in {top_name}", level='warning')
+            s.monomers = kept
+
         new_sys.strands = [s for s in new_sys if len(s.monomers) > 0]
 
         with open(top_name, 'w+') as f:
