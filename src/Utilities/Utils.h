@@ -66,24 +66,20 @@ std::vector<number> split_to_numbers(const std::string &str, const std::string &
 inline number lexical_cast(const std::string &source) {
 	double result;
 
-	if(fast_double_parser::parse_number(source.c_str(), &result) == nullptr) {
+	const char *end = fast_double_parser::parse_number(source.c_str(), &result);
+	if(end == nullptr) {
 		throw oxDNAException("Cannot convert '%s' to a number", source.c_str());
+	}
+	// the parse_number stops at the first character that is not part of the number:
+	// corrupted strings containing non-numeric characters are accepted and silently truncated
+	for(; *end != '\0'; end++) {
+		if(!std::isspace(static_cast<unsigned char>(*end))) {
+			throw oxDNAException("Cannot convert '%s' to a number", source.c_str());
+		}
 	}
 
 	return result;
 }
-
-/**
- * @brief Converts a whole token to a finite decimal number that fits in a `number`, or throws.
- *
- * Unlike lexical_cast, the whole token must be a number ("1.0abc" is rejected), and nan, inf and hexadecimal values
- * are rejected, as are values too large for a `number` (e.g. 1e39 in single precision). The check is done on the
- * characters, so it does not depend on std::isfinite, which -ffast-math can turn into "always true".
- *
- * @param token the string to convert, without surrounding whitespace
- * @return the value
- */
-double parse_finite_number(const std::string &token);
 
 // trim from both ends, it works like Python's own trim
 inline std::string &trim(std::string &s) {
