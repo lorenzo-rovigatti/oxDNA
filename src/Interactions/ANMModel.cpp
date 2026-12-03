@@ -16,6 +16,7 @@
 #include <algorithm>
 #include <fstream>
 #include <sstream>
+#include <stdexcept>
 
 ANMModel::ANMModel(bool torsion) :
 				_torsion(torsion) {
@@ -185,7 +186,7 @@ void ANMModel::_parse_parameter_file(const std::vector<BaseParticle *> &particle
 
 	std::ifstream parameters(_parameter_file, std::ios::in);
 	if(!parameters.good()) {
-		throw oxDNAException("ParameterFile Could Not Be Opened");
+		throw oxDNAException("Parameter file '%s' could not be opened", _parameter_file.c_str());
 	}
 
 	const char *ANMT_NAMES = "ACT, DNACT, RNACT or NACT";
@@ -200,22 +201,18 @@ void ANMModel::_parse_parameter_file(const std::vector<BaseParticle *> &particle
 		}
 		std::stringstream ss(line);
 
-		// the first line is the number of amino acids. Spring indices are particle indices, so they are not bounded by
-		// it when the nucleotides come first in the topology
-		if(!header_read) {
-			int N;
-			if(!(ss >> N)) {
-				throw oxDNAException("Parameter file, line %d: the first line should contain the number of amino acids", line_number);
+		// indices are parsed as integers: lexical_cast would accept (and truncate) values such as 2.5 or 1e1
+		auto to_index = [&](const std::string &token) {
+			if(token.empty() || !Utils::is_integer(token)) {
+				throw oxDNAException("Parameter file '%s', line %d: '%s' is not a valid non-negative integer", _parameter_file.c_str(), line_number, token.c_str());
 			}
-			header_read = true;
-			continue;
-		}
-
-		int key1, key2;
-		std::string potswitch, dist_token, potential_token;
-		if(!(ss >> key1 >> key2 >> dist_token >> potswitch >> potential_token)) {
-			throw oxDNAException("Parameter file, line %d: invalid syntax, expected '<i> <j> <r0> s <k>'", line_number);
-		}
+			try {
+				return std::stoi(token);
+			}
+			catch(std::out_of_range &) {
+				throw oxDNAException("Parameter file '%s', line %d: '%s' is too large", _parameter_file.c_str(), line_number, token.c_str());
+			}
+		};
 		auto to_number = [&](const std::string &token) {
 			try {
 				return (double) Utils::lexical_cast(token);
@@ -224,6 +221,25 @@ void ANMModel::_parse_parameter_file(const std::vector<BaseParticle *> &particle
 				throw oxDNAException("Parameter file '%s', line %d: %s", _parameter_file.c_str(), line_number, e.what());
 			}
 		};
+
+		// the first line is the number of amino acids. Spring indices are particle indices, so they are not bounded by
+		// it when the nucleotides come first in the topology
+		if(!header_read) {
+			std::string N_token;
+			if(!(ss >> N_token)) {
+				throw oxDNAException("Parameter file '%s', line %d: the first line should contain the number of amino acids", _parameter_file.c_str(), line_number);
+			}
+			to_index(N_token);
+			header_read = true;
+			continue;
+		}
+
+		std::string key1_token, key2_token, potswitch, dist_token, potential_token;
+		if(!(ss >> key1_token >> key2_token >> dist_token >> potswitch >> potential_token)) {
+			throw oxDNAException("Parameter file '%s', line %d: invalid syntax, expected '<i> <j> <r0> s <k>'", _parameter_file.c_str(), line_number);
+		}
+		int key1 = to_index(key1_token);
+		int key2 = to_index(key2_token);
 		double dist = to_number(dist_token);
 		double potential = to_number(potential_token);
 		std::vector<double> extras;
@@ -232,31 +248,31 @@ void ANMModel::_parse_parameter_file(const std::vector<BaseParticle *> &particle
 			extras.push_back(to_number(token));
 		}
 
-		if(key1 < 0 || key1 >= N_particles) throw oxDNAException("Parameter file, line %d: invalid particle index %d (there are %d particles)", line_number, key1, N_particles);
-		if(key2 < 0 || key2 >= N_particles) throw oxDNAException("Parameter file, line %d: invalid particle index %d (there are %d particles)", line_number, key2, N_particles);
-		if(key1 == key2) throw oxDNAException("Parameter file, line %d: a particle cannot be connected to itself", line_number);
+		if(key1 < 0 || key1 >= N_particles) throw oxDNAException("Parameter file '%s', line %d: invalid particle index %d (there are %d particles)", _parameter_file.c_str(), line_number, key1, N_particles);
+		if(key2 < 0 || key2 >= N_particles) throw oxDNAException("Parameter file '%s', line %d: invalid particle index %d (there are %d particles)", _parameter_file.c_str(), line_number, key2, N_particles);
+		if(key1 == key2) throw oxDNAException("Parameter file '%s', line %d: a particle cannot be connected to itself", _parameter_file.c_str(), line_number);
 		if(dynamic_cast<ANMParticle *>(particles[key1]) == nullptr || dynamic_cast<ANMParticle *>(particles[key2]) == nullptr) {
-			throw oxDNAException("Parameter file, line %d: the file contains a spring between particles %d and %d, but only amino acids can be connected by springs", line_number, key1, key2);
+			throw oxDNAException("Parameter file '%s', line %d: the file contains a spring between particles %d and %d, but only amino acids can be connected by springs", _parameter_file.c_str(), line_number, key1, key2);
 		}
-		if(dist < 0) throw oxDNAException("Parameter file, line %d: invalid equilibrium distance %lf", line_number, dist);
-		if(potswitch != "s") throw oxDNAException("Parameter file, line %d: potential type '%s' not supported (only 's', harmonic springs, is)", line_number, potswitch.c_str());
-		if(potential < 0) throw oxDNAException("Parameter file, line %d: invalid spring constant %lf", line_number, potential);
+		if(dist < 0) throw oxDNAException("Parameter file '%s', line %d: invalid equilibrium distance %lf", _parameter_file.c_str(), line_number, dist);
+		if(potswitch != "s") throw oxDNAException("Parameter file '%s', line %d: potential type '%s' not supported (only 's', harmonic springs, is)", _parameter_file.c_str(), line_number, potswitch.c_str());
+		if(potential < 0) throw oxDNAException("Parameter file '%s', line %d: invalid spring constant %lf", _parameter_file.c_str(), line_number, potential);
 		if(key1 > key2) {
 			if(!extras.empty()) {
-				throw oxDNAException("Parameter file, line %d: the bending/torsion parameters of the pair %d-%d should be on a line that starts with %d %d", line_number, key2, key1, key2, key1);
+				throw oxDNAException("Parameter file '%s', line %d: the bending/torsion parameters of the pair %d-%d should be on a line that starts with %d %d", _parameter_file.c_str(), line_number, key2, key1, key2, key1);
 			}
 			std::swap(key1, key2);
 		}
 		auto key = std::make_pair(key1, key2);
 		if(_springs.count(key) > 0) {
-			throw oxDNAException("Parameter file, line %d: the spring %d-%d is listed more than once", line_number, key1, key2);
+			throw oxDNAException("Parameter file '%s', line %d: the spring %d-%d is listed more than once", _parameter_file.c_str(), line_number, key1, key2);
 		}
 
 		// with ANMT, n3 and n5 are the previous and next amino acids of the same chain (see ANMTopology::fill_particles)
 		bool backbone = _torsion && is_backbone_pair(particles[key1], particles[key2]);
 		if(!_torsion) {
 			if(!extras.empty()) {
-				throw oxDNAException("Parameter file, line %d: found %d columns instead of 5. Bending and torsion parameters are only used by the ANMT interactions (%s): use one of them, or remove the extra columns", line_number, (int) extras.size() + 5, ANMT_NAMES);
+				throw oxDNAException("Parameter file '%s', line %d: found %d columns instead of 5. Bending and torsion parameters are only used by the ANMT interactions (%s): use one of them, or remove the extra columns", _parameter_file.c_str(), line_number, (int) extras.size() + 5, ANMT_NAMES);
 			}
 		}
 		else if(!backbone) {
@@ -264,16 +280,16 @@ void ANMModel::_parse_parameter_file(const std::vector<BaseParticle *> &particle
 				throw oxDNAException("Parameter file '%s', line %d: amino acids %d and %d are not consecutive amino acids of the same chain in the topology (e.g. they are the ends of two chains), so they cannot have bending and torsion parameters. The spring between them is allowed: remove the extra columns", _parameter_file.c_str(), line_number, key1, key2);
 			}
 			if(!extras.empty()) {
-				throw oxDNAException("Parameter file, line %d: found %d columns instead of 5. Bending and torsion parameters can only be given for consecutive amino acids (j = i + 1)", line_number, (int) extras.size() + 5);
+				throw oxDNAException("Parameter file '%s', line %d: found %d columns instead of 5. Bending and torsion parameters can only be given for consecutive amino acids (j = i + 1)", _parameter_file.c_str(), line_number, (int) extras.size() + 5);
 			}
 		}
 		else {
 			int expected = _per_pair_stiffness ? 6 : 4;
 			if((int) extras.size() != expected) {
 				if(_per_pair_stiffness) {
-					throw oxDNAException("Parameter file, line %d: the spring between consecutive amino acids %d and %d should be followed by 4 cosines and the bending and torsion stiffnesses (or set bending_k and torsion_k in the input file), found %d values", line_number, key1, key2, (int) extras.size());
+					throw oxDNAException("Parameter file '%s', line %d: the spring between consecutive amino acids %d and %d should be followed by 4 cosines and the bending and torsion stiffnesses (or set bending_k and torsion_k in the input file), found %d values", _parameter_file.c_str(), line_number, key1, key2, (int) extras.size());
 				}
-				throw oxDNAException("Parameter file, line %d: the spring between consecutive amino acids %d and %d should be followed by 4 cosines (since bending_k and torsion_k are set in the input file, per-pair stiffnesses are not allowed), found %d values", line_number, key1, key2, (int) extras.size());
+				throw oxDNAException("Parameter file '%s', line %d: the spring between consecutive amino acids %d and %d should be followed by 4 cosines (since bending_k and torsion_k are set in the input file, per-pair stiffnesses are not allowed), found %d values", _parameter_file.c_str(), line_number, key1, key2, (int) extras.size());
 			}
 
 			Angular ang;
@@ -285,7 +301,7 @@ void ANMModel::_parse_parameter_file(const std::vector<BaseParticle *> &particle
 			if(_per_pair_stiffness) {
 				number kb = extras[4], kt = extras[5];
 				if(kb < 0 || kt < 0) {
-					throw oxDNAException("Parameter file, line %d: invalid bending/torsion stiffness", line_number);
+					throw oxDNAException("Parameter file '%s', line %d: invalid bending/torsion stiffness", _parameter_file.c_str(), line_number);
 				}
 				ang.k_bend = kb;
 				ang.k_tor = kt;
