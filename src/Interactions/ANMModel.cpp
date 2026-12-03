@@ -72,7 +72,7 @@ void ANMModel::get_settings(input_file &inp, bool parfile_required) {
 				return (number) -1.f;
 			}
 			try {
-				return Utils::lexical_cast(value);
+				return (number) Utils::lexical_cast(value, Utils::NumberParseMode::Strict);
 			}
 			catch(oxDNAException &e) {
 				throw oxDNAException("Invalid value of %s: %s", key, e.what());
@@ -215,7 +215,7 @@ void ANMModel::_parse_parameter_file(const std::vector<BaseParticle *> &particle
 		};
 		auto to_number = [&](const std::string &token) {
 			try {
-				return (double) Utils::lexical_cast(token);
+				return Utils::lexical_cast(token, Utils::NumberParseMode::Strict);
 			}
 			catch(oxDNAException &e) {
 				throw oxDNAException("Parameter file '%s', line %d: %s", _parameter_file.c_str(), line_number, e.what());
