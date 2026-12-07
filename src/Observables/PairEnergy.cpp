@@ -42,7 +42,15 @@ std::string PairEnergy::get_output_string(llint curr_step) {
 
 	if(_print_header) {
 		if((int) split_energies.size() == 7) output_str << "#id1 id2 FENE BEXC STCK NEXC HB CRSTCK CXSTCK total, t = " << curr_step << "\n";
-		else output_str << "#id1 id2 FENE BEXC STCK NEXC HB CRSTCK CXSTCK DH total, t = " << curr_step << "\n";
+		else if((int) split_energies.size() == 8) output_str << "#id1 id2 FENE BEXC STCK NEXC HB CRSTCK CXSTCK DH total, t = " << curr_step << "\n";
+		else {
+			// other interactions (e.g. the ANM ones) have a different number of terms: label the columns with the term ids
+			output_str << "#id1 id2";
+			for(auto &term : split_energies) {
+				output_str << " term_" << term.first;
+			}
+			output_str << " total, t = " << curr_step << "\n";
+		}
 	}
 
 	for(typename std::map<int, number>::iterator l = split_energies.begin(); l != split_energies.end(); l++)
@@ -73,13 +81,16 @@ std::string PairEnergy::get_output_string(llint curr_step) {
 			pair_string << " " << pair_interaction << '\n';
 			if(interaction_exists) output_str << pair_string.str();
 		}
-		output_str << "#Total energy per particle is  " << total_energy / _config_info->N() << " and should be " << total_energy_diff / _config_info->N() << '\n' * _print_header;
+		output_str << "#Total energy per particle is  " << total_energy / _config_info->N() << " and should be " << total_energy_diff / _config_info->N();
+		if(_print_header) {
+			output_str << '\n';
+		}
 	}
 	else {
-		if(_particle1_id > _config_info->N()) {
+		if(_particle1_id >= _config_info->N()) {
 			throw oxDNAException("PairEnergy: particle1_id (%d) is invalid", _particle1_id);
 		}
-		if(_particle2_id > _config_info->N()) {
+		if(_particle2_id >= _config_info->N()) {
 			throw oxDNAException("PairEnergy: particle2_id (%d) is invalid", _particle2_id);
 		}
 
@@ -90,13 +101,17 @@ std::string PairEnergy::get_output_string(llint curr_step) {
 		std::stringstream pair_string;
 		pair_string << p->index << " " << q->index;
 
-		for(int k = 0; k < (int) split_energies.size(); k++) {
+		for(auto &term : split_energies) {
+			int k = term.first;
 			number k_th_interaction = _config_info->interaction->pair_interaction_term(k, q, p);
 			pair_interaction += k_th_interaction;
 			total_energy += k_th_interaction;
 			pair_string << " " << k_th_interaction;
 		}
-		pair_string << " " << pair_interaction << '\n' * _print_header;
+		pair_string << " " << pair_interaction;
+		if(_print_header) {
+			pair_string << '\n';
+		}
 		// always print even if the interaction energy is zero
 		output_str << pair_string.str();
 

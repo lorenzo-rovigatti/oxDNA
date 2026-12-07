@@ -73,6 +73,20 @@ inline number lexical_cast(const std::string &source) {
 	return result;
 }
 
+enum class NumberParseMode { Standard, Strict };
+
+/**
+ * @brief Converts a string with an explicit validation mode.
+ *
+ * Standard mode delegates to the existing one-argument overload.
+ * Strict mode requires a complete finite decimal token within the range of `number`,
+ * returns a double without narrowing, and accepts decimal spellings such as +1, .5,
+ * 1. and 001. It uses the C locale and accepts underflow, including rounding to zero.
+ * Whitespace, NaN, infinity and hexadecimal values are rejected in Strict mode.
+ * The finite/range checks remain effective under -ffast-math.
+ */
+double lexical_cast(const std::string &source, NumberParseMode mode);
+
 // trim from both ends, it works like Python's own trim
 inline std::string &trim(std::string &s) {
 	return ltrim(rtrim(s));
