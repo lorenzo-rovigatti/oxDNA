@@ -59,6 +59,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../umbrella_sampling.html">Umbrella sampling</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../ffs.html">Forward Flux Sampling</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../events.html">Events</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tests.html">Testing suite</a></li>
 </ul>
 <ul class="current">
 <li class="toctree-l1 current"><a class="reference internal" href="index.html">oxDNA Analysis Tools</a><ul class="current">
@@ -817,13 +818,16 @@ there is no monomer with <code class="docutils literal notranslate"><span class=
 <tr class="row-even"><td><p><a class="reference internal" href="#oxDNA_analysis_tools.UTILS.RyeReader.inbox" title="oxDNA_analysis_tools.UTILS.RyeReader.inbox"><code class="xref py py-obj docutils literal notranslate"><span class="pre">UTILS.RyeReader.inbox</span></code></a></p></td>
 <td><p>Modify the positions attribute such that all positions are inside the box.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#oxDNA_analysis_tools.UTILS.RyeReader.write_conf" title="oxDNA_analysis_tools.UTILS.RyeReader.write_conf"><code class="xref py py-obj docutils literal notranslate"><span class="pre">UTILS.RyeReader.write_conf</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#oxDNA_analysis_tools.UTILS.RyeReader.set_extension" title="oxDNA_analysis_tools.UTILS.RyeReader.set_extension"><code class="xref py py-obj docutils literal notranslate"><span class="pre">UTILS.RyeReader.set_extension</span></code></a></p></td>
+<td><p>Standardize the extension of an output file name.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#oxDNA_analysis_tools.UTILS.RyeReader.write_conf" title="oxDNA_analysis_tools.UTILS.RyeReader.write_conf"><code class="xref py py-obj docutils literal notranslate"><span class="pre">UTILS.RyeReader.write_conf</span></code></a></p></td>
 <td><p>Write a configuration to a file, optionally zstd-compressed.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#oxDNA_analysis_tools.UTILS.RyeReader.conf_to_str" title="oxDNA_analysis_tools.UTILS.RyeReader.conf_to_str"><code class="xref py py-obj docutils literal notranslate"><span class="pre">UTILS.RyeReader.conf_to_str</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#oxDNA_analysis_tools.UTILS.RyeReader.conf_to_str" title="oxDNA_analysis_tools.UTILS.RyeReader.conf_to_str"><code class="xref py py-obj docutils literal notranslate"><span class="pre">UTILS.RyeReader.conf_to_str</span></code></a></p></td>
 <td><p>Write configuration as a string</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#oxDNA_analysis_tools.UTILS.RyeReader.get_top_string" title="oxDNA_analysis_tools.UTILS.RyeReader.get_top_string"><code class="xref py py-obj docutils literal notranslate"><span class="pre">UTILS.RyeReader.get_top_string</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#oxDNA_analysis_tools.UTILS.RyeReader.get_top_string" title="oxDNA_analysis_tools.UTILS.RyeReader.get_top_string"><code class="xref py py-obj docutils literal notranslate"><span class="pre">UTILS.RyeReader.get_top_string</span></code></a></p></td>
 <td><p>Write topology file from system object.</p></td>
 </tr>
 </tbody>
@@ -1025,6 +1029,38 @@ For diffuse simulations, you probably want center=False.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>(<a class="reference internal" href="#oxDNA_analysis_tools.UTILS.data_structures.Configuration" title="oxDNA_analysis_tools.UTILS.data_structures.Configuration">Configuration</a>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="oxDNA_analysis_tools.UTILS.RyeReader.set_extension">
+<span class="sig-prename descclassname"><span class="pre">oxDNA_analysis_tools.UTILS.RyeReader.</span></span><span class="sig-name descname"><span class="pre">set_extension</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">ext</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">strip</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Iterable" title="(in Python v3.15)"><span class="pre">Iterable</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">keep</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Iterable" title="(in Python v3.15)"><span class="pre">Iterable</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tag</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">''</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></span><a class="headerlink" href="#oxDNA_analysis_tools.UTILS.RyeReader.set_extension" title="Permalink to this definition"></a></dt>
+<dd><p>Standardize the extension of an output file name.</p>
+<p>One trailing extension (case-insensitive) is removed if it is <code class="docutils literal notranslate"><span class="pre">ext</span></code> or one of <code class="docutils literal notranslate"><span class="pre">strip</span></code>,
+then <code class="docutils literal notranslate"><span class="pre">tag</span></code> and <code class="docutils literal notranslate"><span class="pre">ext</span></code> are appended. If the name instead ends with one of <code class="docutils literal notranslate"><span class="pre">keep</span></code>,
+that extension is preserved (and <code class="docutils literal notranslate"><span class="pre">tag</span></code> is inserted before it).
+The directory part of the path is never modified.</p>
+<p class="rubric">Examples</p>
+<p><code class="docutils literal notranslate"><span class="pre">set_extension('devs',</span> <span class="pre">'.json')</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">'devs.json'</span></code></p>
+<p><code class="docutils literal notranslate"><span class="pre">set_extension('devs.json',</span> <span class="pre">'.json')</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">'devs.json'</span></code></p>
+<p><code class="docutils literal notranslate"><span class="pre">set_extension('rmsd.svg',</span> <span class="pre">'.png',</span> <span class="pre">keep=PLOT_EXTS,</span> <span class="pre">tag='_hist')</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">'rmsd_hist.svg'</span></code></p>
+<p><code class="docutils literal notranslate"><span class="pre">set_extension('out/sub.dat',</span> <span class="pre">'.top',</span> <span class="pre">strip=CONF_EXTS)</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">'out/sub.top'</span></code></p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>path</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – The file name provided by the user (or a default)</p></li>
+<li><p><strong>ext</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – The extension to apply, with or without the leading ‘.’. If empty, the extension is only stripped.</p></li>
+<li><p><strong>strip</strong> (<em>Iterable</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em>) – (optional) Other extensions that are replaced by <code class="docutils literal notranslate"><span class="pre">ext</span></code></p></li>
+<li><p><strong>keep</strong> (<em>Iterable</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em>) – (optional) Extensions that are acceptable as-is and are not replaced</p></li>
+<li><p><strong>tag</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – (optional) Text to insert between the file stem and the extension</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The file name with the standardized extension</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a></p>
 </dd>
 </dl>
 </dd></dl>

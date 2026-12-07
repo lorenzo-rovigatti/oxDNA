@@ -59,6 +59,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../umbrella_sampling.html">Umbrella sampling</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../ffs.html">Forward Flux Sampling</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../events.html">Events</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tests.html">Testing suite</a></li>
 </ul>
 <ul class="current">
 <li class="toctree-l1 current"><a class="reference internal" href="index.html">oxDNA Analysis Tools</a><ul class="current">
@@ -217,6 +218,514 @@
 <dd class="field-odd"><p>np.ndarray</p>
 </dd>
 </dl>
+</dd></dl>
+
+</section>
+<section id="anm-fluctuation-solver">
+<h2>ANM fluctuation solver<a class="headerlink" href="#anm-fluctuation-solver" title="Permalink to this heading"></a></h2>
+<div class="toctree-wrapper compound">
+</div>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#oxDNA_analysis_tools.anm_fluctuation_solver.anm_fluctuation_solver" title="oxDNA_analysis_tools.anm_fluctuation_solver.anm_fluctuation_solver"><code class="xref py py-obj docutils literal notranslate"><span class="pre">anm_fluctuation_solver.anm_fluctuation_solver</span></code></a></p></td>
+<td><p>Build an ANM or ANMT network for a protein and fit its spring constant to experimental B-factors.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#oxDNA_analysis_tools.anm_fluctuation_solver.read_structure" title="oxDNA_analysis_tools.anm_fluctuation_solver.read_structure"><code class="xref py py-obj docutils literal notranslate"><span class="pre">anm_fluctuation_solver.read_structure</span></code></a></p></td>
+<td><p>Read the C-alpha coarse-grained representation of the protein in a PDB or mmCIF file.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#oxDNA_analysis_tools.anm_fluctuation_solver.write_par" title="oxDNA_analysis_tools.anm_fluctuation_solver.write_par"><code class="xref py py-obj docutils literal notranslate"><span class="pre">anm_fluctuation_solver.write_par</span></code></a></p></td>
+<td><p>Write the oxDNA parameter file of the network.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork" title="oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork"><code class="xref py py-obj docutils literal notranslate"><span class="pre">anm_fluctuation_solver.ANMNetwork</span></code></a></p></td>
+<td><p>A fitted elastic network, ready to be written as an oxDNA parameter file.</p></td>
+</tr>
+</tbody>
+</table>
+<dl class="py function">
+<dt class="sig sig-object py" id="oxDNA_analysis_tools.anm_fluctuation_solver.anm_fluctuation_solver">
+<span class="sig-prename descclassname"><span class="pre">oxDNA_analysis_tools.anm_fluctuation_solver.</span></span><span class="sig-name descname"><span class="pre">anm_fluctuation_solver</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">structure</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure" title="oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure"><span class="pre">ProteinStructure</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">model</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'anm'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cutoff</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">13.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">temperature</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">300.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bfactors</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spring_constant</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fit</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'linear'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_deviations</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">2.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bmax</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">10000.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kb</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">50.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kt</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">50.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">write_kbkt</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'auto'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork" title="oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork"><span class="pre">ANMNetwork</span></a></span></span><a class="headerlink" href="#oxDNA_analysis_tools.anm_fluctuation_solver.anm_fluctuation_solver" title="Permalink to this definition"></a></dt>
+<dd><p>Build an ANM or ANMT network for a protein and fit its spring constant to experimental B-factors.</p>
+<p>For ANMT, the bending and torsion terms between consecutive residues are included in the normal mode analysis
+(with the rotations of the particle frames integrated out) and only the spring constant is fitted, with kb and kt fixed.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>structure</strong> (<a class="reference internal" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure" title="oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure"><em>ProteinStructure</em></a>) – The protein, from read_structure</p></li>
+<li><p><strong>model</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – ‘anm’ (springs only) or ‘anmt’ (springs plus bending/torsion between consecutive residues)</p></li>
+<li><p><strong>cutoff</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Residues closer than this (Angstrom) are joined by a spring (default 13)</p></li>
+<li><p><strong>temperature</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Temperature of the experiment in K (default 300)</p></li>
+<li><p><strong>bfactors</strong> (<em>np.ndarray</em>) – Experimental B-factors, one per residue.  Defaults to the C-alpha B-factors in the structure.</p></li>
+<li><p><strong>spring_constant</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Use this spring constant (oxDNA units) instead of fitting it to the B-factors</p></li>
+<li><p><strong>fit</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – How to fit the spring constant, ‘linear’ (default) or ‘grid’, see fit_spring_constant.  ‘grid’ always uses the spring-only fluctuations (as the original ANM-oxDNA scripts did, also for ANMT).</p></li>
+<li><p><strong>max_deviations</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Outlier threshold of the linear fit, in standard deviations (default 2)</p></li>
+<li><p><strong>bmax</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Residues predicted above this B-factor are excluded from the linear fit (default 10000)</p></li>
+<li><p><strong>kb</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – ANMT only. Bending and torsion constants in oxDNA units (default 50, 50). They must match the values used in the simulation.</p></li>
+<li><p><strong>kt</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – ANMT only. Bending and torsion constants in oxDNA units (default 50, 50). They must match the values used in the simulation.</p></li>
+<li><p><strong>write_kbkt</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – ANMT only. Write kb and kt on every backbone line of the parameter file; otherwise set bending_k and torsion_k in the input file (default False)</p></li>
+<li><p><strong>method</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Linear algebra used for the fluctuations, see mean_square_fluctuations</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The fitted network</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork" title="oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork">ANMNetwork</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="oxDNA_analysis_tools.anm_fluctuation_solver.read_structure">
+<span class="sig-prename descclassname"><span class="pre">oxDNA_analysis_tools.anm_fluctuation_solver.</span></span><span class="sig-name descname"><span class="pre">read_structure</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">structure_file</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure" title="oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure"><span class="pre">ProteinStructure</span></a></span></span><a class="headerlink" href="#oxDNA_analysis_tools.anm_fluctuation_solver.read_structure" title="Permalink to this definition"></a></dt>
+<dd><p>Read the C-alpha coarse-grained representation of the protein in a PDB or mmCIF file.</p>
+<p>Only ATOM records of the first model are used.  Residues that are not standard amino
+acids or have no CA atom are skipped. Alternate locations are resolved by occupancy.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>structure_file</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Path to a PDB or mmCIF file (format is auto-detected)</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The residues, coordinates and B-factors of the protein</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure" title="oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure">ProteinStructure</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="oxDNA_analysis_tools.anm_fluctuation_solver.read_bfactor_file">
+<span class="sig-prename descclassname"><span class="pre">oxDNA_analysis_tools.anm_fluctuation_solver.</span></span><span class="sig-name descname"><span class="pre">read_bfactor_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bfactor_file</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></span><a class="headerlink" href="#oxDNA_analysis_tools.anm_fluctuation_solver.read_bfactor_file" title="Permalink to this definition"></a></dt>
+<dd><p>Read B-factors from a text file containing one number per residue (whitespace separated, ‘#’ starts a comment).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>bfactor_file</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Path to the file</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The B-factors in A^2</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>np.ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="oxDNA_analysis_tools.anm_fluctuation_solver.contact_pairs">
+<span class="sig-prename descclassname"><span class="pre">oxDNA_analysis_tools.anm_fluctuation_solver.</span></span><span class="sig-name descname"><span class="pre">contact_pairs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">coords</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">cutoff</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#oxDNA_analysis_tools.anm_fluctuation_solver.contact_pairs" title="Permalink to this definition"></a></dt>
+<dd><p>Find every pair of beads closer than the cutoff.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>coords</strong> (<em>np.ndarray</em>) – (N, 3) positions</p></li>
+<li><p><strong>cutoff</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – The cutoff distance, in the same units as coords</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The i &lt; j indices of each pair, sorted by i then j</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>(np.ndarray, np.ndarray)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="oxDNA_analysis_tools.anm_fluctuation_solver.build_hessian">
+<span class="sig-prename descclassname"><span class="pre">oxDNA_analysis_tools.anm_fluctuation_solver.</span></span><span class="sig-name descname"><span class="pre">build_hessian</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">coords</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">i</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">j</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">spring_constants</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></span><a class="headerlink" href="#oxDNA_analysis_tools.anm_fluctuation_solver.build_hessian" title="Permalink to this definition"></a></dt>
+<dd><p>Assemble the (3N, 3N) ANM Hessian of a spring network.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>coords</strong> (<em>np.ndarray</em>) – (N, 3) positions</p></li>
+<li><p><strong>i</strong> (<em>np.ndarray</em>) – The indices of the beads joined by each spring</p></li>
+<li><p><strong>j</strong> (<em>np.ndarray</em>) – The indices of the beads joined by each spring</p></li>
+<li><p><strong>spring_constants</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>np.ndarray</em>) – The spring constant of all springs or of each spring</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The Hessian</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>np.ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="oxDNA_analysis_tools.anm_fluctuation_solver.mean_square_fluctuations">
+<span class="sig-prename descclassname"><span class="pre">oxDNA_analysis_tools.anm_fluctuation_solver.</span></span><span class="sig-name descname"><span class="pre">mean_square_fluctuations</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">hessian</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">coords</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">temperature</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">300.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'auto'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">components</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></span><a class="headerlink" href="#oxDNA_analysis_tools.anm_fluctuation_solver.mean_square_fluctuations" title="Permalink to this definition"></a></dt>
+<dd><p>Per-bead mean square fluctuations, kB*T * trace of the diagonal blocks of the Hessian pseudo-inverse.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>hessian</strong> (<em>np.ndarray</em>) – (3N, 3N) Hessian in N/m</p></li>
+<li><p><strong>coords</strong> (<em>np.ndarray</em>) – (N, 3) positions the Hessian was built from (used to remove the rigid-body modes)</p></li>
+<li><p><strong>temperature</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Temperature in K</p></li>
+<li><p><strong>method</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – ‘cholesky’ removes the rigid-body modes analytically and inverts with a Cholesky factorisation; ‘eigh’ uses the full eigendecomposition; ‘auto’ (default) tries ‘cholesky’ and falls back to ‘eigh’ if the network has extra zero modes.</p></li>
+<li><p><strong>components</strong> (<em>np.ndarray</em>) – Connected component of each bead in the network (default: all connected)</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>(N,) mean square fluctuations in A^2</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>np.ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="oxDNA_analysis_tools.anm_fluctuation_solver.fit_spring_constant">
+<span class="sig-prename descclassname"><span class="pre">oxDNA_analysis_tools.anm_fluctuation_solver.</span></span><span class="sig-name descname"><span class="pre">fit_spring_constant</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">msf</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">exp_bfactors</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'linear'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_deviations</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">2.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bmax</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">10000.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">grid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">(0.001,</span> <span class="pre">5.0,</span> <span class="pre">0.001)</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#oxDNA_analysis_tools.anm_fluctuation_solver.fit_spring_constant" title="Permalink to this definition"></a></dt>
+<dd><p>Find the spring constant gamma for which the predicted B-factors best match the experimental ones.</p>
+<p>The predicted B-factors are BFACTOR_CONVERSION * msf / gamma, where msf are the fluctuations at gamma = 1 N/m.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>msf</strong> (<em>np.ndarray</em>) – Mean square fluctuations with a spring constant of 1 N/m (A^2)</p></li>
+<li><p><strong>exp_bfactors</strong> (<em>np.ndarray</em>) – Experimental B-factors (A^2)</p></li>
+<li><p><strong>method</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – ‘linear’ (default): least squares fit through the origin, ignoring residues whose predicted B-factor is more than max_deviations standard deviations from the mean or above bmax.  ‘grid’: grid search minimising sum <a href="#id1"><span class="problematic" id="id2">|B_pred^2 - B_exp^2|</span></a> over all residues (the method used for the original ANM-oxDNA example files).</p></li>
+<li><p><strong>max_deviations</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Outlier threshold for the linear fit, in standard deviations</p></li>
+<li><p><strong>bmax</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Residues with a fitted B-factor above this value are excluded from the linear fit</p></li>
+<li><p><strong>grid</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a>) – (start, stop, step) of the gamma grid in N/m for the grid search</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>gamma in N/m and a boolean mask of the residues used in the fit</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>(<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>, np.ndarray)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="oxDNA_analysis_tools.anm_fluctuation_solver.orientation_vectors">
+<span class="sig-prename descclassname"><span class="pre">oxDNA_analysis_tools.anm_fluctuation_solver.</span></span><span class="sig-name descname"><span class="pre">orientation_vectors</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">structure</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure" title="oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure"><span class="pre">ProteinStructure</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Tuple" title="(in Python v3.15)"><span class="pre">Tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#oxDNA_analysis_tools.anm_fluctuation_solver.orientation_vectors" title="Permalink to this definition"></a></dt>
+<dd><p>Body-frame vectors of each bead, used by the ANMT bending and torsion potentials. Both are defined by the residue
+itself, so the parameters do not depend on how the structure is oriented in the input file.</p>
+<p>a1 points from the C-alpha to the center of mass of the side chain (all atoms except the backbone N, C and O, CA
+included). For glycine (and any residue without side-chain atoms) it points to the ideal position of the C-beta,
+computed from the backbone N, CA and C atoms, or, if they are missing, along the normal to the plane of the C-alpha
+and its two neighbours in the chain.</p>
+<p>a3 points along the backbone, from the N to the C atom of the residue (or from the previous to the next C-alpha if
+they are missing), made perpendicular to a1. As for nucleotides, it follows the direction of the chain.</p>
+<p>The frames are orthonormal, so the engine (which orthonormalises them when it reads the configuration) sees the same vectors.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>structure</strong> (<a class="reference internal" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure" title="oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure"><em>ProteinStructure</em></a>) – The protein</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>(N, 3) a1 and a3 vectors</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>(np.ndarray, np.ndarray)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="oxDNA_analysis_tools.anm_fluctuation_solver.write_par">
+<span class="sig-prename descclassname"><span class="pre">oxDNA_analysis_tools.anm_fluctuation_solver.</span></span><span class="sig-name descname"><span class="pre">write_par</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">network</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork" title="oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork"><span class="pre">ANMNetwork</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">index_offset</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="headerlink" href="#oxDNA_analysis_tools.anm_fluctuation_solver.write_par" title="Permalink to this definition"></a></dt>
+<dd><p>Write the oxDNA parameter file of the network.</p>
+<p>The first line is the number of amino acids, followed by one line per spring: <code class="docutils literal notranslate"><span class="pre">i</span> <span class="pre">j</span> <span class="pre">r0</span> <span class="pre">s</span> <span class="pre">k</span></code>.
+For ANMT, the backbone springs (consecutive residues of the same chain) also carry the four equilibrium cosines
+<code class="docutils literal notranslate"><span class="pre">a0</span> <span class="pre">b0</span> <span class="pre">c0</span> <span class="pre">d0</span></code> and, if set, <code class="docutils literal notranslate"><span class="pre">kb</span> <span class="pre">kt</span></code>.  The network is checked with check_network before anything is written.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>path</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – The file to write</p></li>
+<li><p><strong>network</strong> (<a class="reference internal" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork" title="oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork"><em>ANMNetwork</em></a>) – The network</p></li>
+<li><p><strong>index_offset</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Added to every particle index, for proteins that are not the first molecules in the topology</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="oxDNA_analysis_tools.anm_fluctuation_solver.get_old_top_string">
+<span class="sig-prename descclassname"><span class="pre">oxDNA_analysis_tools.anm_fluctuation_solver.</span></span><span class="sig-name descname"><span class="pre">get_old_top_string</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">structure</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure" title="oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure"><span class="pre">ProteinStructure</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">index_offset</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></span><a class="headerlink" href="#oxDNA_analysis_tools.anm_fluctuation_solver.get_old_top_string" title="Permalink to this definition"></a></dt>
+<dd><p>Old-style topology of the protein: <code class="docutils literal notranslate"><span class="pre">&lt;strand</span> <span class="pre">id</span> <span class="pre">&lt;</span> <span class="pre">0&gt;</span> <span class="pre">&lt;aa&gt;</span> <span class="pre">&lt;nside&gt;</span> <span class="pre">&lt;cside&gt;</span></code> per residue.</p>
+<p>The header <code class="docutils literal notranslate"><span class="pre">N</span> <span class="pre">N_strands</span> <span class="pre">0</span> <span class="pre">N</span> <span class="pre">0</span></code> is accepted both by the protein-only (ANM/ANMT) and the hybrid (DNANM/RNANM) interactions.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>structure</strong> (<a class="reference internal" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure" title="oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure"><em>ProteinStructure</em></a>) – The protein</p></li>
+<li><p><strong>index_offset</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Added to the nside/cside indices</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The topology</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="oxDNA_analysis_tools.anm_fluctuation_solver.protein_system">
+<span class="sig-prename descclassname"><span class="pre">oxDNA_analysis_tools.anm_fluctuation_solver.</span></span><span class="sig-name descname"><span class="pre">protein_system</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">structure</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure" title="oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure"><span class="pre">ProteinStructure</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="utils.html#oxDNA_analysis_tools.UTILS.data_structures.System" title="oxDNA_analysis_tools.UTILS.data_structures.System"><span class="pre">System</span></a></span></span><a class="headerlink" href="#oxDNA_analysis_tools.anm_fluctuation_solver.protein_system" title="Permalink to this definition"></a></dt>
+<dd><p>The oxDNA System (new-style topology) of the protein, one peptide strand per chain.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>structure</strong> (<a class="reference internal" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure" title="oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure"><em>ProteinStructure</em></a>) – The protein</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The system</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="utils.html#oxDNA_analysis_tools.UTILS.data_structures.System" title="oxDNA_analysis_tools.UTILS.data_structures.System">System</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="oxDNA_analysis_tools.anm_fluctuation_solver.protein_configuration">
+<span class="sig-prename descclassname"><span class="pre">oxDNA_analysis_tools.anm_fluctuation_solver.</span></span><span class="sig-name descname"><span class="pre">protein_configuration</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">structure</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure" title="oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure"><span class="pre">ProteinStructure</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">a1s</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">a3s</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="utils.html#oxDNA_analysis_tools.UTILS.data_structures.Configuration" title="oxDNA_analysis_tools.UTILS.data_structures.Configuration"><span class="pre">Configuration</span></a></span></span><a class="headerlink" href="#oxDNA_analysis_tools.anm_fluctuation_solver.protein_configuration" title="Permalink to this definition"></a></dt>
+<dd><p>Starting configuration of the protein in oxDNA units, centred on the origin.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>structure</strong> (<a class="reference internal" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure" title="oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure"><em>ProteinStructure</em></a>) – The protein</p></li>
+<li><p><strong>a1s</strong> (<em>np.ndarray</em>) – Bead orientations</p></li>
+<li><p><strong>a3s</strong> (<em>np.ndarray</em>) – Bead orientations</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The configuration</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="utils.html#oxDNA_analysis_tools.UTILS.data_structures.Configuration" title="oxDNA_analysis_tools.UTILS.data_structures.Configuration">Configuration</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="oxDNA_analysis_tools.anm_fluctuation_solver.plot_bfactors">
+<span class="sig-prename descclassname"><span class="pre">oxDNA_analysis_tools.anm_fluctuation_solver.</span></span><span class="sig-name descname"><span class="pre">plot_bfactors</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">network</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork" title="oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork"><span class="pre">ANMNetwork</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">structure</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure" title="oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure"><span class="pre">ProteinStructure</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="headerlink" href="#oxDNA_analysis_tools.anm_fluctuation_solver.plot_bfactors" title="Permalink to this definition"></a></dt>
+<dd><p>Plot the experimental and predicted B-factors of each residue.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>path</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Output image file</p></li>
+<li><p><strong>network</strong> (<a class="reference internal" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork" title="oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork"><em>ANMNetwork</em></a>) – The fitted network</p></li>
+<li><p><strong>structure</strong> (<a class="reference internal" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure" title="oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure"><em>ProteinStructure</em></a>) – The protein (for chain boundaries)</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">oxDNA_analysis_tools.anm_fluctuation_solver.</span></span><span class="sig-name descname"><span class="pre">ProteinStructure</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">chain_ids</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><span class="pre">List</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sequences</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><span class="pre">List</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">residue_ids</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><span class="pre">List</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coords</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">bfactors</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">com_vectors</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_vectors</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">c_vectors</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure" title="Permalink to this definition"></a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>The coarse-grained (one bead per residue) representation of a protein.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>chain_ids</strong> (<em>List</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em>) – The chain identifier of each chain, in file order</p></li>
+<li><p><strong>sequences</strong> (<em>List</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em>) – One-letter sequence of each chain (N to C terminus)</p></li>
+<li><p><strong>residue_ids</strong> (<em>List</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em>) – The residue number (plus insertion code) of each residue</p></li>
+<li><p><strong>coords</strong> (<em>np.ndarray</em>) – (N, 3) C-alpha positions in Angstrom</p></li>
+<li><p><strong>bfactors</strong> (<em>np.ndarray</em>) – (N,) C-alpha B-factors from the structure file</p></li>
+<li><p><strong>com_vectors</strong> (<em>np.ndarray</em>) – (N, 3) vector from each C-alpha to the center of mass of the residue without its backbone N, C and O atoms (Angstrom), used to orient the beads for ANMT. Zero for glycine.</p></li>
+<li><p><strong>n_vectors</strong> (<em>np.ndarray</em>) – (N, 3) vector from each C-alpha to the backbone N of the residue (Angstrom), NaN if the atom is missing</p></li>
+<li><p><strong>c_vectors</strong> (<em>np.ndarray</em>) – (N, 3) vector from each C-alpha to the backbone C of the residue (Angstrom), NaN if the atom is missing</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure.bfactors">
+<span class="sig-name descname"><span class="pre">bfactors</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></em><a class="headerlink" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure.bfactors" title="Permalink to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure.c_vectors">
+<span class="sig-name descname"><span class="pre">c_vectors</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></em><a class="headerlink" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure.c_vectors" title="Permalink to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure.chain_ids">
+<span class="sig-name descname"><span class="pre">chain_ids</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><span class="pre">List</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure.chain_ids" title="Permalink to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure.chain_index">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">chain_index</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></em><a class="headerlink" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure.chain_index" title="Permalink to this definition"></a></dt>
+<dd><p>Index of the chain of each residue.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure.chain_starts">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">chain_starts</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></em><a class="headerlink" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure.chain_starts" title="Permalink to this definition"></a></dt>
+<dd><p>Index of the first residue of each chain.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure.com_vectors">
+<span class="sig-name descname"><span class="pre">com_vectors</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></em><a class="headerlink" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure.com_vectors" title="Permalink to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure.coords">
+<span class="sig-name descname"><span class="pre">coords</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></em><a class="headerlink" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure.coords" title="Permalink to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure.n_residues">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">n_residues</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></em><a class="headerlink" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure.n_residues" title="Permalink to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure.n_vectors">
+<span class="sig-name descname"><span class="pre">n_vectors</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></em><a class="headerlink" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure.n_vectors" title="Permalink to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure.residue_ids">
+<span class="sig-name descname"><span class="pre">residue_ids</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><span class="pre">List</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure.residue_ids" title="Permalink to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure.sequences">
+<span class="sig-name descname"><span class="pre">sequences</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.List" title="(in Python v3.15)"><span class="pre">List</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ProteinStructure.sequences" title="Permalink to this definition"></a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">oxDNA_analysis_tools.anm_fluctuation_solver.</span></span><span class="sig-name descname"><span class="pre">ANMNetwork</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">cutoff</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">temperature</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">i</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">j</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">r0</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">k</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">gamma</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">exp_bfactors</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">pred_bfactors</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">fitted</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">a1s</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">a3s</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">angles</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kb</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kt</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">write_kbkt</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">backbone</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork" title="Permalink to this definition"></a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>A fitted elastic network, ready to be written as an oxDNA parameter file.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>model</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – ‘anm’ or ‘anmt’</p></li>
+<li><p><strong>cutoff</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Spring cutoff in Angstrom</p></li>
+<li><p><strong>temperature</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Temperature used for the fit (K)</p></li>
+<li><p><strong>i</strong> (<em>np.ndarray</em>) – 0-based indices of the residues joined by each spring (i &lt; j)</p></li>
+<li><p><strong>j</strong> (<em>np.ndarray</em>) – 0-based indices of the residues joined by each spring (i &lt; j)</p></li>
+<li><p><strong>r0</strong> (<em>np.ndarray</em>) – Equilibrium length of each spring in oxDNA length units</p></li>
+<li><p><strong>k</strong> (<em>np.ndarray</em>) – Spring constant of each spring in oxDNA units</p></li>
+<li><p><strong>gamma</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – The fitted spring constant in N/m (multiply by 100 for pN/A)</p></li>
+<li><p><strong>exp_bfactors</strong> (<em>np.ndarray</em>) – Experimental B-factors (A^2)</p></li>
+<li><p><strong>pred_bfactors</strong> (<em>np.ndarray</em>) – B-factors predicted by the network (A^2)</p></li>
+<li><p><strong>fitted</strong> (<em>np.ndarray</em>) – Boolean mask of the residues used in the fit</p></li>
+<li><p><strong>a1s</strong> (<em>np.ndarray</em>) – Bead orientations, written to the configuration</p></li>
+<li><p><strong>a3s</strong> (<em>np.ndarray</em>) – Bead orientations, written to the configuration</p></li>
+<li><p><strong>angles</strong> (<em>np.ndarray</em><em> or </em><em>None</em>) – For ANMT, the (a0, b0, c0, d0) cosines of each backbone spring, else None</p></li>
+<li><p><strong>backbone</strong> (<em>np.ndarray</em><em> or </em><em>None</em>) – For ANMT, boolean mask of the backbone springs, which join consecutive residues of the same chain (j == i + 1) and carry the bending and torsion terms, else None</p></li>
+<li><p><strong>kb</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>None</em>) – ANMT bending and torsion constants (oxDNA units) assumed by the fit, None for ANM</p></li>
+<li><p><strong>kt</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><em>None</em>) – ANMT bending and torsion constants (oxDNA units) assumed by the fit, None for ANM</p></li>
+<li><p><strong>write_kbkt</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Write kb and kt on every backbone line of the parameter file (otherwise set bending_k and torsion_k in the input file)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork.a1s">
+<span class="sig-name descname"><span class="pre">a1s</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></em><a class="headerlink" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork.a1s" title="Permalink to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork.a3s">
+<span class="sig-name descname"><span class="pre">a3s</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></em><a class="headerlink" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork.a3s" title="Permalink to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork.angles">
+<span class="sig-name descname"><span class="pre">angles</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork.angles" title="Permalink to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork.backbone">
+<span class="sig-name descname"><span class="pre">backbone</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork.backbone" title="Permalink to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork.correlation">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">correlation</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></em><a class="headerlink" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork.correlation" title="Permalink to this definition"></a></dt>
+<dd><p>Pearson correlation between predicted and experimental B-factors over the fitted residues.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork.cutoff">
+<span class="sig-name descname"><span class="pre">cutoff</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></em><a class="headerlink" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork.cutoff" title="Permalink to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork.exp_bfactors">
+<span class="sig-name descname"><span class="pre">exp_bfactors</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></em><a class="headerlink" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork.exp_bfactors" title="Permalink to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork.fitted">
+<span class="sig-name descname"><span class="pre">fitted</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></em><a class="headerlink" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork.fitted" title="Permalink to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork.gamma">
+<span class="sig-name descname"><span class="pre">gamma</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></em><a class="headerlink" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork.gamma" title="Permalink to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork.i">
+<span class="sig-name descname"><span class="pre">i</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></em><a class="headerlink" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork.i" title="Permalink to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork.j">
+<span class="sig-name descname"><span class="pre">j</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></em><a class="headerlink" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork.j" title="Permalink to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork.k">
+<span class="sig-name descname"><span class="pre">k</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></em><a class="headerlink" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork.k" title="Permalink to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork.kb">
+<span class="sig-name descname"><span class="pre">kb</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork.kb" title="Permalink to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork.kt">
+<span class="sig-name descname"><span class="pre">kt</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork.kt" title="Permalink to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork.model">
+<span class="sig-name descname"><span class="pre">model</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></em><a class="headerlink" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork.model" title="Permalink to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork.pred_bfactors">
+<span class="sig-name descname"><span class="pre">pred_bfactors</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></em><a class="headerlink" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork.pred_bfactors" title="Permalink to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork.r0">
+<span class="sig-name descname"><span class="pre">r0</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></em><a class="headerlink" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork.r0" title="Permalink to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork.rmsf">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">rmsf</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></em><a class="headerlink" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork.rmsf" title="Permalink to this definition"></a></dt>
+<dd><p>Predicted root mean square fluctuation of each residue (A).</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork.temperature">
+<span class="sig-name descname"><span class="pre">temperature</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></em><a class="headerlink" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork.temperature" title="Permalink to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork.write_kbkt">
+<span class="sig-name descname"><span class="pre">write_kbkt</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></em><a class="headerlink" href="#oxDNA_analysis_tools.anm_fluctuation_solver.ANMNetwork.write_kbkt" title="Permalink to this definition"></a></dt>
+<dd></dd></dl>
+
 </dd></dl>
 
 </section>

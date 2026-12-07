@@ -59,6 +59,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../umbrella_sampling.html">Umbrella sampling</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../ffs.html">Forward Flux Sampling</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../events.html">Events</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tests.html">Testing suite</a></li>
 </ul>
 <ul class="current">
 <li class="toctree-l1 current"><a class="reference internal" href="index.html">oxDNA Analysis Tools</a><ul class="current">
@@ -71,6 +72,7 @@
 <li class="toctree-l3 current"><a class="current reference internal" href="#">OAT command line documentation</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#align">Align</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#anm-parameterize">ANM parameterize</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#anm-fluctuation-solver">ANM fluctuation solver</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#backbone-flexibility">Backbone flexibility</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#bond-analysis">Bond analysis</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#centroid">Centroid</a></li>
@@ -211,7 +213,99 @@
 <dd><p>Trajectory to evaluate</p>
 </dd>
 <dt><kbd>out_file</kbd></dt>
-<dd><p>Output par file name</p>
+<dd><p>Name of the oxView overlay file (.json) to write the per-particle RMSFs to</p>
+</dd>
+</dl>
+</section>
+</section>
+<section id="anm-fluctuation-solver">
+<h2>ANM fluctuation solver<a class="headerlink" href="#anm-fluctuation-solver" title="Permalink to this heading"></a></h2>
+<p>Builds the elastic network of a protein for the ANM-based interactions (<code class="docutils literal notranslate"><span class="pre">AC</span></code>, <code class="docutils literal notranslate"><span class="pre">ACT</span></code>, <code class="docutils literal notranslate"><span class="pre">DNANM</span></code>, <code class="docutils literal notranslate"><span class="pre">DNACT</span></code>, <code class="docutils literal notranslate"><span class="pre">RNANM</span></code>, <code class="docutils literal notranslate"><span class="pre">RNACT</span></code>, <code class="docutils literal notranslate"><span class="pre">NANM</span></code>, <code class="docutils literal notranslate"><span class="pre">NACT</span></code>) from a PDB or mmCIF file. Every pair of C-alpha atoms closer than the cutoff is joined by a spring, and the spring constant is fitted so that the B-factors predicted by normal mode analysis match the experimental ones (by default the C-alpha B-factors of the structure). It writes the parameter file (<code class="docutils literal notranslate"><span class="pre">&lt;output&gt;.par</span></code>), a new-style topology (<code class="docutils literal notranslate"><span class="pre">&lt;output&gt;.top</span></code>, one <code class="docutils literal notranslate"><span class="pre">type=peptide</span></code> strand per chain) and a starting configuration (<code class="docutils literal notranslate"><span class="pre">&lt;output&gt;.dat</span></code>).</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">--model</span> <span class="pre">anmt</span></code>, every spring between consecutive residues of the same chain also carries the equilibrium cosines used by the bending/torsion potentials of the DNACT/RNACT interactions. The bending and torsion terms (<code class="docutils literal notranslate"><span class="pre">--kb</span></code>/<code class="docutils literal notranslate"><span class="pre">--kt</span></code>, default 50) are included in the normal mode analysis and only the spring constant is fitted, so the same values must be used in the simulation: either set <code class="docutils literal notranslate"><span class="pre">bending_k</span></code> and <code class="docutils literal notranslate"><span class="pre">torsion_k</span></code> in the input file or use <code class="docutils literal notranslate"><span class="pre">--write-kbkt</span></code> to write them on every backbone line of the parameter file. The particle indices in the parameter file are global indices: if the protein is not the first molecule of a hybrid system, set <code class="docutils literal notranslate"><span class="pre">--index-offset</span></code> to the number of particles that precede it. <code class="docutils literal notranslate"><span class="pre">--plot</span></code> compares the predicted and experimental B-factors.</p>
+<p>For more information, see <a class="reference external" href="https://doi.org/10.1039/d0sm01639j">the ANM model publication</a>.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>oat<span class="w"> </span>anm_fluctuation_solver<span class="w"> </span>protein.pdb<span class="w"> </span>-o<span class="w"> </span>protein<span class="w"> </span>-m<span class="w"> </span>anmt<span class="w"> </span>--plot<span class="w"> </span>protein_bfactors.png
+</pre></div>
+</div>
+<p><p>Build ANM/ANMT network parameters for an oxDNA protein simulation, fitting the spring constant to experimental B-factors. Writes &lt;output&gt;.par, &lt;output&gt;.top and &lt;output&gt;.dat</p>
+</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">usage</span><span class="p">:</span> <span class="n">oat</span> <span class="n">anm_fluctuation_solver</span> <span class="p">[</span><span class="o">-</span><span class="n">h</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">o</span> <span class="n">output_base</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">m</span> <span class="p">{</span><span class="n">anm</span><span class="p">,</span><span class="n">anmt</span><span class="p">}]</span>
+                                  <span class="p">[</span><span class="o">-</span><span class="n">c</span> <span class="n">CUTOFF</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">t</span> <span class="n">TEMPERATURE</span><span class="p">]</span>
+                                  <span class="p">[</span><span class="o">-</span><span class="n">b</span> <span class="n">bfactor_file</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">k</span> <span class="n">SPRING_CONSTANT</span><span class="p">]</span>
+                                  <span class="p">[</span><span class="o">-</span><span class="n">f</span> <span class="p">{</span><span class="n">linear</span><span class="p">,</span><span class="n">grid</span><span class="p">}]</span>
+                                  <span class="p">[</span><span class="o">--</span><span class="nb">max</span><span class="o">-</span><span class="n">deviations</span> <span class="n">MAX_DEVIATIONS</span><span class="p">]</span> <span class="p">[</span><span class="o">--</span><span class="n">kb</span> <span class="n">KB</span><span class="p">]</span>
+                                  <span class="p">[</span><span class="o">--</span><span class="n">kt</span> <span class="n">KT</span><span class="p">]</span> <span class="p">[</span><span class="o">--</span><span class="n">write</span><span class="o">-</span><span class="n">kbkt</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">i</span> <span class="n">INDEX_OFFSET</span><span class="p">]</span>
+                                  <span class="p">[</span><span class="o">--</span><span class="n">old</span><span class="o">-</span><span class="n">top</span><span class="p">]</span> <span class="p">[</span><span class="o">--</span><span class="n">plot</span> <span class="n">plot_file</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">q</span><span class="p">]</span>
+                                  <span class="n">structure</span>
+</pre></div>
+</div>
+<section id="Positional Arguments">
+<h3>Positional Arguments<a class="headerlink" href="#Positional Arguments" title="Permalink to this heading"></a></h3>
+<dl class="option-list">
+<dt><kbd>structure</kbd></dt>
+<dd><p>PDB or mmCIF file of the protein (only C-alpha atoms of standard amino acids in ATOM records of the first model are used)</p>
+</dd>
+</dl>
+</section>
+<section id="Named Arguments">
+<h3>Named Arguments<a class="headerlink" href="#Named Arguments" title="Permalink to this heading"></a></h3>
+<dl class="option-list">
+<dt><kbd>-o, --output</kbd></dt>
+<dd><p>Base name of the output files (default: the structure file name without extension)</p>
+</dd>
+<dt><kbd>-m, --model</kbd></dt>
+<dd><p>Possible choices: anm, anmt</p>
+<p>anm: springs only; anmt: springs plus bending/torsion between consecutive residues (default anm)</p>
+<p>Default: “anm”</p>
+</dd>
+<dt><kbd>-c, --cutoff</kbd></dt>
+<dd><p>Spring cutoff distance in Angstrom (default 13)</p>
+<p>Default: 13.0</p>
+</dd>
+<dt><kbd>-t, --temperature</kbd></dt>
+<dd><p>Temperature of the experiment in K (default 300)</p>
+<p>Default: 300.0</p>
+</dd>
+<dt><kbd>-b, --bfactors</kbd></dt>
+<dd><p>Text file with one experimental B-factor per residue (default: the C-alpha B-factors of the structure)</p>
+</dd>
+<dt><kbd>-k, --spring-constant</kbd></dt>
+<dd><p>Use this spring constant (oxDNA units) instead of fitting one to the B-factors</p>
+</dd>
+<dt><kbd>-f, --fit</kbd></dt>
+<dd><p>Possible choices: linear, grid</p>
+<p>linear: least-squares fit ignoring outliers (default); grid: grid search over all residues, as used for the original ANM-oxDNA examples</p>
+<p>Default: “linear”</p>
+</dd>
+<dt><kbd>--max-deviations</kbd></dt>
+<dd><p>Residues whose predicted B-factor is further than this many standard deviations from the mean are ignored by the linear fit (default 2)</p>
+<p>Default: 2.0</p>
+</dd>
+<dt><kbd>--kb</kbd></dt>
+<dd><p>ANMT bending constant in oxDNA units, included in the fit (default 50). Must match bending_k in the input file unless –write-kbkt is used</p>
+<p>Default: 50.0</p>
+</dd>
+<dt><kbd>--kt</kbd></dt>
+<dd><p>ANMT torsion constant in oxDNA units, included in the fit (default 50). Must match torsion_k in the input file unless –write-kbkt is used</p>
+<p>Default: 50.0</p>
+</dd>
+<dt><kbd>--write-kbkt</kbd></dt>
+<dd><p>ANMT only. Write kb and kt on every backbone line of the parameter file (then do not set bending_k/torsion_k in the input file)</p>
+<p>Default: False</p>
+</dd>
+<dt><kbd>-i, --index-offset</kbd></dt>
+<dd><p>Added to all particle indices in the parameter file and old-style topology, for proteins that are not first in a hybrid system (default 0)</p>
+<p>Default: 0</p>
+</dd>
+<dt><kbd>--old-top</kbd></dt>
+<dd><p>Also write an old-style topology to &lt;output&gt;_old.top</p>
+<p>Default: False</p>
+</dd>
+<dt><kbd>--plot</kbd></dt>
+<dd><p>Plot the experimental and predicted B-factors to this file</p>
+</dd>
+<dt><kbd>-q, --quiet</kbd></dt>
+<dd><p>Don’t print ‘INFO’ messages to stderr</p>
+<p>Default: False</p>
 </dd>
 </dl>
 </section>
@@ -414,7 +508,7 @@
 <dd><p>Filename for the plot</p>
 </dd>
 <dt><kbd>-d, --data</kbd></dt>
-<dd><p>The name of the file to save the contact map as a pickle.</p>
+<dd><p>The name of the file to save the contact map to as a numpy array (.npy).</p>
 </dd>
 <dt><kbd>-p, --parallel</kbd></dt>
 <dd><p>(optional) How many cores to use</p>

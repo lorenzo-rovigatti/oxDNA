@@ -56,7 +56,10 @@
 <li class="toctree-l1"><a class="reference internal" href="relaxation.html">Relaxing initial configurations</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Improving performance</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#molecular-dynamics">Molecular dynamics</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#gpu-simulations">GPU simulations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#gpu-simulations">GPU simulations</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#edge-lists">Edge lists</a></li>
+</ul>
+</li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#monte-carlo">Monte Carlo</a></li>
@@ -68,6 +71,7 @@
 <li class="toctree-l1"><a class="reference internal" href="umbrella_sampling.html">Umbrella sampling</a></li>
 <li class="toctree-l1"><a class="reference internal" href="ffs.html">Forward Flux Sampling</a></li>
 <li class="toctree-l1"><a class="reference internal" href="events.html">Events</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tests.html">Testing suite</a></li>
 </ul>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="oat/index.html">oxDNA Analysis Tools</a></li>
@@ -169,6 +173,13 @@ INFO: Timings, in seconds, by Timer (total, own, spent in children)
 <section id="gpu-simulations">
 <h3>GPU simulations<a class="headerlink" href="#gpu-simulations" title="Permalink to this heading"></a></h3>
 <p>When running CUDA-powered simulations, the box size has a non-trivial effect on performance, and its interaction with other parameters such as <code class="docutils literal notranslate"><span class="pre">salt_concentration</span></code>, <code class="docutils literal notranslate"><span class="pre">verlet_skin</span></code>, and possibly others, make it hard to come up with a way of automatically set the best options for a given case.</p>
+<p>For simulations that use <code class="docutils literal notranslate"><span class="pre">interaction_type</span> <span class="pre">=</span> <span class="pre">NA</span></code> (DNA, RNA and DNA/RNA hybrid systems), running on a GPU gives the same results as the CPU code (energies agree to better than 1e-5 in relative terms) and is much faster for large systems. Setting <code class="docutils literal notranslate"><span class="pre">use_edge</span> <span class="pre">=</span> <span class="pre">true</span></code> on top of that parallelises the force computation over interacting pairs rather than over nucleotides. In our tests (mixed precision, one RTX 3060 Laptop GPU against a single CPU core, thermostatted systems made of DNA and RNA duplexes, overhangs, hairpins and single strands) the GPU was about 2 times faster than the CPU for 179 nucleotides and about 90 times faster for 61 000 nucleotides, and <code class="docutils literal notranslate"><span class="pre">use_edge</span> <span class="pre">=</span> <span class="pre">true</span></code> made it another 2-3.5 times faster. As usual, <code class="docutils literal notranslate"><span class="pre">use_edge</span></code> is not available with <code class="docutils literal notranslate"><span class="pre">backend_precision</span> <span class="pre">=</span> <span class="pre">double</span></code>.</p>
+<figure class="align-default" id="cuda-na-cpu-gpu">
+<a class="reference internal image-reference" href="_images/cuda_na_cpu_gpu.png"><img alt="_images/cuda_na_cpu_gpu.png" src="_images/cuda_na_cpu_gpu.png" style="width: 70%;" /></a>
+<figcaption>
+<p><span class="caption-text">Time per step of the <code class="docutils literal notranslate"><span class="pre">NA</span></code> interaction on a CPU core and on a GPU (with and without <code class="docutils literal notranslate"><span class="pre">use_edge</span></code>), as a function of the number of nucleotides.</span><a class="headerlink" href="#cuda-na-cpu-gpu" title="Permalink to this image"></a></p>
+</figcaption>
+</figure>
 <p>Since there is no dynamic memory on GPUs, in order to avoid crashing simulations oxDNA sets the size of the cells used to build neighbouring lists so that their memory footprint is not too high. If you want to optimise performance is sometimes worth to set <code class="docutils literal notranslate"><span class="pre">cells_auto_optimisation</span> <span class="pre">=</span> <span class="pre">false</span></code> so that oxDNA uses the smallest possible cells (at the cost of memory consumption). If the resulting memory footprint can be handled by your GPU you’ll probably see some (possibly large) performance gains.</p>
 <p>There are some heuristics that attempt to limit the memory consumption of CUDA simulations. First of all, the given combination of parameters is used to evaluate the minimum size of the cells required to build neighbouring lists, <span class="math notranslate nohighlight">\(r_m\)</span>. In turn, <span class="math notranslate nohighlight">\(r_m\)</span> is used to compute the number of cells along each coordinate <span class="math notranslate nohighlight">\(i\)</span> (where <span class="math notranslate nohighlight">\(i = x, y, z\)</span>) as</p>
 <div class="math notranslate nohighlight">
@@ -195,6 +206,23 @@ M = f_\rho M_\text{max},
 <p class="admonition-title">Note</p>
 <p>On newer versions of oxDNA (&gt; 3.6.1), setting <code class="docutils literal notranslate"><span class="pre">debug</span> <span class="pre">=</span> <span class="pre">true</span></code> will report in the log file (or on screen if <code class="docutils literal notranslate"><span class="pre">log_file</span></code> is not set) the amount of memory that is requested by each allocation on the GPU.</p>
 </div>
+<section id="edge-lists">
+<h4>Edge lists<a class="headerlink" href="#edge-lists" title="Permalink to this heading"></a></h4>
+<p>Setting <code class="docutils literal notranslate"><span class="pre">use_edge</span> <span class="pre">=</span> <span class="pre">true</span></code> makes oxDNA parallelise force computations over interacting pairs rather than over particles, which often results in a sizeable speed-up. By default (<code class="docutils literal notranslate"><span class="pre">CUDA_list</span> <span class="pre">=</span> <span class="pre">verlet</span></code>), however, oxDNA first builds the usual per-particle Verlet neighbour matrix, whose size scales as the number of nucleotides times the maximum number of neighbours per particle, and then compresses it into a list of unique pairs. The matrix is thus allocated even if it is only used as an intermediate step.</p>
+<p>Setting <code class="docutils literal notranslate"><span class="pre">CUDA_list</span> <span class="pre">=</span> <span class="pre">edge</span></code> (together with <code class="docutils literal notranslate"><span class="pre">use_edge</span> <span class="pre">=</span> <span class="pre">true</span></code>) builds the list of unique pairs directly from the cells, without ever allocating the per-particle matrix. In our tests (DNA2, <code class="docutils literal notranslate"><span class="pre">backend_precision</span> <span class="pre">=</span> <span class="pre">mixed</span></code>, RTX 3060 Laptop GPU) it runs at the same speed as <code class="docutils literal notranslate"><span class="pre">CUDA_list</span> <span class="pre">=</span> <span class="pre">verlet</span></code> with <code class="docutils literal notranslate"><span class="pre">use_edge</span> <span class="pre">=</span> <span class="pre">true</span></code>, while its GPU memory footprint is the same as that of plain <code class="docutils literal notranslate"><span class="pre">CUDA_list</span> <span class="pre">=</span> <span class="pre">verlet</span></code>. The saving grows with the system size: for the largest system we tested (65 536 nucleotides) the peak extra memory drops from 484 MB to 296 MB (about 40% less) with respect to <code class="docutils literal notranslate"><span class="pre">CUDA_list</span> <span class="pre">=</span> <span class="pre">verlet</span></code> with <code class="docutils literal notranslate"><span class="pre">use_edge</span> <span class="pre">=</span> <span class="pre">true</span></code>. The list is particularly useful for large systems, or when the memory of the GPU is the limiting factor. Note that, like <code class="docutils literal notranslate"><span class="pre">use_edge</span></code>, <code class="docutils literal notranslate"><span class="pre">CUDA_list</span> <span class="pre">=</span> <span class="pre">edge</span></code> is not compatible with <code class="docutils literal notranslate"><span class="pre">backend_precision</span> <span class="pre">=</span> <span class="pre">double</span></code>.</p>
+<figure class="align-default" id="cuda-edge-list-throughput">
+<a class="reference internal image-reference" href="_images/cuda_edge_list_throughput.png"><img alt="_images/cuda_edge_list_throughput.png" src="_images/cuda_edge_list_throughput.png" style="width: 70%;" /></a>
+<figcaption>
+<p><span class="caption-text">Simulation speed of the different CUDA lists, as a function of the number of nucleotides.</span><a class="headerlink" href="#cuda-edge-list-throughput" title="Permalink to this image"></a></p>
+</figcaption>
+</figure>
+<figure class="align-default" id="cuda-edge-list-memory">
+<a class="reference internal image-reference" href="_images/cuda_edge_list_memory.png"><img alt="_images/cuda_edge_list_memory.png" src="_images/cuda_edge_list_memory.png" style="width: 70%;" /></a>
+<figcaption>
+<p><span class="caption-text">Peak extra GPU memory used by the different CUDA lists, as a function of the number of nucleotides.</span><a class="headerlink" href="#cuda-edge-list-memory" title="Permalink to this image"></a></p>
+</figcaption>
+</figure>
+</section>
 </section>
 </section>
 <section id="monte-carlo">

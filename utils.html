@@ -63,6 +63,10 @@
 <li class="toctree-l3"><a class="reference internal" href="#id2">Usage</a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="#fix-zstd-trajectory-py">fix_zstd_trajectory.py</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#id3">Usage</a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="#compressing-trajectory-files">Compressing trajectory files</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#overview">Overview</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#benchmarks">Benchmarks</a></li>
@@ -78,6 +82,7 @@
 <li class="toctree-l1"><a class="reference internal" href="umbrella_sampling.html">Umbrella sampling</a></li>
 <li class="toctree-l1"><a class="reference internal" href="ffs.html">Forward Flux Sampling</a></li>
 <li class="toctree-l1"><a class="reference internal" href="events.html">Events</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tests.html">Testing suite</a></li>
 </ul>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="oat/index.html">oxDNA Analysis Tools</a></li>
@@ -169,6 +174,18 @@
 <p>The script reads the custom header (magic bytes ‘OXD\x01’, version, compression level) and decompresses the Zstandard-compressed data stream.</p>
 </section>
 </section>
+<section id="fix-zstd-trajectory-py">
+<h2>fix_zstd_trajectory.py<a class="headerlink" href="#fix-zstd-trajectory-py" title="Permalink to this heading"></a></h2>
+<p>Simulations run with <code class="docutils literal notranslate"><span class="pre">restart_step_counter</span> <span class="pre">=</span> <span class="pre">false</span></code> append to their output files. Before this was fixed, oxDNA wrote a new compressed-file header in the middle of the file every time such a simulation was restarted. Readers (oat, <code class="docutils literal notranslate"><span class="pre">decompress_zstd.py</span></code>) stopped there with an error such as <code class="docutils literal notranslate"><span class="pre">Expected</span> <span class="pre">zstd</span> <span class="pre">frame</span> <span class="pre">magic</span> <span class="pre">at</span> <span class="pre">file</span> <span class="pre">offset</span> <span class="pre">...,</span> <span class="pre">got</span> <span class="pre">0x0144584f</span></code>. This script repairs these files by removing headers after the first one. It does not decompress the data, so it does not need the <code class="docutils literal notranslate"><span class="pre">zstandard</span></code> library and works on files of any size. A frame cut short at the end of the file (e.g. by a simulation that was killed while writing it) is reported and dropped.</p>
+<section id="id3">
+<h3>Usage<a class="headerlink" href="#id3" title="Permalink to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>fix_zstd_trajectory.py<span class="w"> </span>&lt;compressed_file&gt;<span class="w"> </span><span class="o">[</span>output_file<span class="o">]</span>
+python<span class="w"> </span>fix_zstd_trajectory.py<span class="w"> </span>--in-place<span class="w"> </span>&lt;compressed_file&gt;
+</pre></div>
+</div>
+<p>Files without repeated headers or partial frames are copied unchanged.</p>
+</section>
+</section>
 <section id="compressing-trajectory-files">
 <h2>Compressing trajectory files<a class="headerlink" href="#compressing-trajectory-files" title="Permalink to this heading"></a></h2>
 <section id="overview">
@@ -253,7 +270,7 @@
 <li><p><code class="docutils literal notranslate"><span class="pre">-std=c11</span></code></p></li>
 </ul>
 <p>These flags maximize performance for trajectory processing workloads. Edit the <code class="docutils literal notranslate"><span class="pre">Makefile</span></code> to customise compilation. To remove the compiled binaries run <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">clean</span></code></p>
-<h3 class="rubric" id="id3">Usage</h3>
+<h3 class="rubric" id="id4">Usage</h3>
 <h4 class="rubric" id="encode-a-trajectory">Encode a Trajectory</h4>
 <p><code class="docutils literal notranslate"><span class="pre">./encode_trj</span> <span class="pre">input.dat</span> <span class="pre">output.bin</span> <span class="pre">n_cols</span> <span class="pre">scale_digits</span></code></p>
 <p>Parameters:</p>
