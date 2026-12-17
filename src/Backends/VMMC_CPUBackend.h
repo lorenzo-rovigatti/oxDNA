@@ -13,6 +13,9 @@
 #include "../Utilities/OrderParameters.h"
 #include "../Utilities/Histogram.h"
 
+#include <set>
+#include <utility>
+
 #define MAX(a,b) (((a)>(b))?(a):(b))
 #define MIN(a,b) (((a)>(b))?(b):(a))
 
@@ -82,6 +85,24 @@ protected:
 
 	int _last_move;
 	number _U_ext;
+
+	// One term per physical spring or ordinary directed external force.
+	struct ExternalTerm {
+		BaseForce *force;
+		BaseParticle *owner;
+		BaseParticle *partner;
+		number accepted, trial;
+	};
+	std::vector<ExternalTerm> _external_terms;
+	std::vector<std::vector<size_t>> _terms_by_endpoint;
+	std::vector<size_t> _trial_terms;
+	int _n_reciprocal_springs = 0;
+	std::set<std::pair<int, int>> _unmatched_reverse_traps;
+	void _identify_reciprocal_traps();
+	number _term_energy(const ExternalTerm &term);
+	number _refresh_external_energy();
+	void _refresh_directed_potentials();
+	number _trial_external_delta(const int *cluster, int size);
 
 	/// potential energy due to stacking
 	number _U_stack;

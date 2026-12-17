@@ -6,6 +6,7 @@
  */
 
 #include "SaltExtrapolation.h"
+#include "../Utilities/ReciprocalTraps.h"
 
 #include "../Interactions/InteractionFactory.h"
 #include "../Interactions/DNA2Interaction.h"
@@ -162,11 +163,11 @@ std::string SaltExtrapolation::get_output_string(llint curr_step) {
 		e_sim += _config_info->interaction->pair_interaction_term(DNA2Interaction::DEBYE_HUCKEL, p, q, true, false);
 	}
 
-	// here we take care of the external energy
+	// Count each static reciprocal spring once, as in VMMC extrapolate_hist.
+	auto matches = ReciprocalTraps::identify(_config_info->particles());
 	number eext = 0.;
-	for(auto p: _config_info->particles()) {
-		p->set_ext_potential(curr_step, _config_info->box);
-		eext += p->ext_potential;
+	for(auto *p : _config_info->particles()) {
+		eext += ReciprocalTraps::energy(p, curr_step, _config_info->box, matches, false);
 	}
 
 	// we get index and weight from the order parameter

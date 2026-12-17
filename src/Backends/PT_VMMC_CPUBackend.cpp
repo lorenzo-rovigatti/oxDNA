@@ -283,16 +283,7 @@ void PT_VMMC_CPUBackend::sim_step() {
 
 	if(current_step() % _pt_move_every == 0 && current_step() > 2) {
 
-		// if we have forces, we should compute the external potential
-		_U_ext = (number) 0.;
-		if(_external_forces) {
-			BaseParticle *p;
-			for(int i = 0; i < N(); i++) {
-				p = _particles[i];
-				p->set_ext_potential(current_step(), _box.get());
-				_U_ext += p->ext_potential;
-			}
-		}
+		if(_external_forces) _U_ext = _refresh_external_energy();
 
 		// find out if we try odd or even pairs
 		//printf ("(from %d) attempting move exchange...\n", _my_mpi_id);
@@ -462,13 +453,9 @@ void PT_VMMC_CPUBackend::sim_step() {
 		if(fabs(_T - _pttemps[_my_mpi_id]) > 1e-7) {
 			fprintf(stderr, "DISASTRO\n\n\n");
 		}
-		// we should set the forces again if we have swapped conf
 		if(_external_forces) {
-			BaseParticle *p;
-			for(int i = 0; i < N(); i++) {
-				p = _particles[i];
-				p->set_ext_potential(current_step(), _box.get());
-			}
+			_U_ext = _refresh_external_energy();
+			_refresh_directed_potentials();
 		}
 
 	}

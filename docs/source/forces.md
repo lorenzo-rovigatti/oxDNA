@@ -118,6 +118,16 @@ Here is an example, extracted from the pseudoknot formation example (`examples/P
 
 ````
 
+````{note}
+The two entries above act as a single spring with energy $\frac{1}{2} k (r - r_0)^2$, where $k$ is `stiff` and $r$ is the distance between the particles. Each entry assigns this full energy to its own `particle`, so the pair contributes $2U/N$ to [`force_energy`](observables.md#energy-associated-to-the-external-forces) by default and $2U$ with `per_particle = false`, where $U$ is the spring energy and $N$ is the particle count.
+
+Two opposite entries form one spring when `stiff`, `r0` and `PBC` are exactly equal and `rate = stiff_rate = 0` on both entries. Each entry belongs to at most one pair, so $n$ matching entries in each direction give $n$ springs. An unmatched entry still assigns the full energy to its own `particle` only.
+
+CPU VMMC uses this convention for move acceptance, [histogram extrapolation](umbrella_sampling.md) and parallel-tempering exchanges. It checks the pairs each sweep, so changing `stiff` through [oxpy](oxpy/index.md) between runs can create or break a pair. It warns about unmatched opposite static entries with different parameters.
+
+The VMMC move in `sim_type = MC2` uses the same convention for acceptance, also when other moves, such as translations, displace an endpoint between VMMC attempts. The legacy DNA2 `salt_extrapolation` observable also counts each matched spring once when reweighting to a different temperature.
+````
+
 ## Skew trap
 
 `skew_trap` is an asymmetric version of the mutual trap: it pulls one particle toward a reference particle, but is softer on one side of `r0` than on the other. Its most common usage is to mimic small-molecule linkers with non-normal end-to-end length distributions. The potential is minus the logarithm of a [skew-normal distribution](https://en.wikipedia.org/wiki/Skew_normal_distribution). With $x = r - r_0$, where $r$ is the distance between the two particles, the potential is

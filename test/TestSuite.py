@@ -222,6 +222,48 @@ class ColumnAverage(BaseTest):
         return "::".join(str(x) for x in spl_line)
 
 
+class VMMCMutualTrap(BaseTest):
+    """Runs a check from FORCES/VMMC_MUTUAL_TRAP/check_vmmc_trap.py.
+
+    'histogram' compares the extrapolated histogram of the run with the spring
+    energy computed from its trajectory. 'mixed', 'width', 'duplex' and 'mc2' launch
+    oxDNA on derived inputs.
+    """
+
+    CHECKS = ("histogram", "mixed", "width", "duplex", "mc2")
+
+    def parse_parameters(self):
+        if len(self.parameters) != 2 or self.parameters[1] not in VMMCMutualTrap.CHECKS:
+            Logger.log("%s VMMCMutualTrap takes one parameter: %s" % (self.log_prefix, " or ".join(VMMCMutualTrap.CHECKS)), Logger.WARNING)
+            self.error = True
+
+    def test(self):
+        if self.error:
+            return False
+        try:
+            script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "FORCES", "VMMC_MUTUAL_TRAP", "check_vmmc_trap.py")
+            spec = importlib.util.spec_from_file_location("vmmc_mutual_trap", script)
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            if self.parameters[1] == "histogram":
+                module.check_histogram(self.folder)
+            elif self.parameters[1] == "mixed":
+                module.check_mixed(BaseTest.executable)
+            elif self.parameters[1] == "width":
+                module.check_width(BaseTest.executable)
+            elif self.parameters[1] == "mc2":
+                module.check_mc2(BaseTest.executable)
+            else:
+                module.check_duplex(BaseTest.executable)
+        except Exception as e:
+            Logger.log("%s VMMCMutualTrap %s: %s" % (self.log_prefix, self.parameters[1], e), Logger.WARNING)
+            return False
+        return True
+
+    def generate_compare_line(self):
+        return "::".join(self.parameters)
+
+
 class ParticleIndex(BaseTest):
     """Runs the single-particle force-index regression.
 
