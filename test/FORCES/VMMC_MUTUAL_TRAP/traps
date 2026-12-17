@@ -1,0 +1,16 @@
+{
+type = mutual_trap
+particle = 0
+ref_particle = 1
+r0 = 6.5
+stiff = 1.6
+PBC = true
+}
+{
+type = mutual_trap
+particle = 1
+ref_particle = 0
+r0 = 6.5
+stiff = 1.6
+PBC = true
+}

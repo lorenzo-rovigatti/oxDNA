@@ -9,6 +9,7 @@
 #define VMMC_H_
 
 #include "BaseMove.h"
+#include "../../Utilities/ReciprocalTraps.h"
 
 class VMMC : public BaseMove {
 	struct movestr {
@@ -42,7 +43,11 @@ class VMMC : public BaseMove {
 		number VMMC_link(double E_new, double E_old) { return (1. - exp((1. / this->_T) * (E_old - E_new)));}
 		inline number _next_rand () {return drand48();}
 
+		ReciprocalTraps::Matches _matches;
+		llint _match_step = -1;
+		number _cluster_energy(llint step);
 		number build_cluster (movestr *moveptr, int maxsize);
+		number _move_cluster(movestr *moveptr);
 		number build_cluster_old (movestr *moveptr, int maxsize);
 	
 	public:

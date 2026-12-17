@@ -45,6 +45,10 @@ test/**/trajectory.dat
 test/**/time.dat
 test/OXPY/first_nucleotide.dat
 test/OXPY/last_nucleotide.dat
+test/FORCES/VMMC_MUTUAL_TRAP/last_hist.dat
+test/FORCES/VMMC_MUTUAL_TRAP/traj_hist.dat
+test/FORCES/VMMC_MUTUAL_TRAP/oxpy_check.dat
+test/FORCES/VMMC_MUTUAL_TRAP/__pycache__/
 
 examples/**/*energy*.dat
 examples/**/last_conf.dat
