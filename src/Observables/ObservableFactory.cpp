@@ -66,9 +66,9 @@
 #endif
 
 #ifdef LEGACY_CODE
-#include "SaltExtrapolation.cpp"
-#include "Configurations/JordanOutput.cpp"
-#include "Configurations/TclOutput.cpp"
+#include "SaltExtrapolation.h"
+#include "Configurations/JordanOutput.h"
+#include "Configurations/TclOutput.h"
 #include "Configurations/PdbOutput.h"
 #include "Configurations/ChimeraOutput.h"
 #endif
