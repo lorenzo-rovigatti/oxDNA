@@ -6,6 +6,7 @@
  */
 
 #include "DHSInteraction.h"
+#include <cstring>
 
 DHSInteraction::DHSInteraction() :
 				BaseInteraction() {
