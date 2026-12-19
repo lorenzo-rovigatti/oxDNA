@@ -63,7 +63,7 @@ void SimManager::load_options() {
 	Logger::instance()->get_settings(_input);
 
 	getInputBoolAsInt(&_input, "print_input", &_print_input, 0);
-	getInputInt(&_input, "print_energy_every", &_print_energy_every, 0);
+	getInputLLInt(&_input, "print_energy_every", &_print_energy_every, 0);
 	getInputLLInt(&_input, "steps", &_steps, 1);
 	getInputLLInt(&_input, "equilibration_steps", &_equilibration_steps, 0);
 
@@ -125,8 +125,9 @@ void SimManager::init() {
 	// init time_scale_manager
 	initTimeScale(&_time_scale_manager, _time_scale);
 
-	int tmp, tmpm;
-	getInputInt(&_input, "print_conf_interval", &tmpm, 1);
+	int tmp;
+	llint tmpm;
+	getInputLLInt(&_input, "print_conf_interval", &tmpm, 1);
 	setTSInterval(&_time_scale_manager, tmpm);
 
 	if(_time_scale == TS_LOG_LIN) {

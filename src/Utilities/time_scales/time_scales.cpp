@@ -29,7 +29,7 @@ void setTSPPC(time_scale *ts, int ppc) {
 	if(ts->type == TS_LOG_LIN) _computeAlpha(ts);
 }
 
-void setTSInterval(time_scale *ts, int interval) {
+void setTSInterval(time_scale *ts, long long int interval) {
 	if(isTSLoaded(ts)) return;
 
 	ts->interval = interval;
@@ -94,7 +94,7 @@ void dumpTSState(time_scale *ts, char *filename) {
 		exit(-1);
 	}
 
-	fprintf(state, "%lld %d %d %lf %d %d %d\n", ts->next_step, ts->type, ts->interval, ts->alpha, ts->cycle, ts->current_point, ts->points_per_cycle);
+	fprintf(state, "%lld %d %lld %lf %d %d %d\n", ts->next_step, ts->type, ts->interval, ts->alpha, ts->cycle, ts->current_point, ts->points_per_cycle);
 
 	fclose(state);
 }
@@ -108,7 +108,7 @@ void loadTSState(time_scale *ts, char *filename) {
 		exit(-1);
 	}
 
-	tmpi = fscanf(state, "%lld %d %d %lf %d %d %d\n", &ts->next_step, &ts->type, &ts->interval, &ts->alpha, &ts->cycle, &ts->current_point, &ts->points_per_cycle);
+	tmpi = fscanf(state, "%lld %d %lld %lf %d %d %d\n", &ts->next_step, &ts->type, &ts->interval, &ts->alpha, &ts->cycle, &ts->current_point, &ts->points_per_cycle);
 	if (tmpi < 1) exit(-2);
 	ts->state = TS_LOADED;
 

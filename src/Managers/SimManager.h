@@ -45,7 +45,7 @@ protected:
 	llint _steps, _equilibration_steps;
 	llint _steps_run;
 	int _seed;
-	int _print_energy_every;
+	llint _print_energy_every;
 	int _pid;
 	int _print_input;
 	int _fix_diffusion_every;
