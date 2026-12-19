@@ -386,15 +386,12 @@ int getInputString(input_file *inp, const char *skey, std::string &dest, int man
 	return KEY_FOUND;
 }
 
-int getInputString(input_file *inp, const char *skey, char *dest, int mandatory) {
-	string s_dest;
-	int res = getInputString(inp, skey, s_dest, mandatory);
-	if(res != KEY_FOUND) {
-		return KEY_NOT_FOUND;
+void _copy_input_string(const char *skey, const std::string &value, char *dest, std::size_t dest_size) {
+	if(value.size() >= dest_size) {
+		throw oxDNAException("The value of key '%s' is too long (%zu characters, but at most %zu are supported): '%s'", skey, value.size(), dest_size - 1, value.c_str());
 	}
-	strncpy(dest, s_dest.c_str(), sizeof(char) * (s_dest.size() + 1));
-
-	return KEY_FOUND;
+	value.copy(dest, value.size());
+	dest[value.size()] = '\0';
 }
 
 /**

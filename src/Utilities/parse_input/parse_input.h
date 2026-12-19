@@ -8,6 +8,8 @@
 #include <vector>
 #include <map>
 #include <set>
+#include <string>
+#include <cstddef>
 
 #ifdef JSON_ENABLED
 #include <nlohmann/json_fwd.hpp>
@@ -129,7 +131,28 @@ struct input_file {
 int _readLine(std::vector<std::string>::iterator &it, std::vector<std::string>::iterator &end, std::string &key, std::string &value); 
 
 int getInputString(input_file *inp, const char *skey, std::string &dest, int mandatory);
-int getInputString(input_file *inp, const char *skey, char *dest, int mandatory);
+
+/**
+ * @brief Copies value, the value of key skey, into the C string dest, whose size is dest_size, or throws an oxDNAException if it does not fit.
+ */
+void _copy_input_string(const char *skey, const std::string &value, char *dest, std::size_t dest_size);
+
+/**
+ * @brief Reads a string into a fixed-size char array. Values that do not fit in the array are refused with an oxDNAException.
+ *
+ * Only arrays are accepted (rather than bare char pointers) so that the size of the destination is known.
+ */
+template<std::size_t N>
+int getInputString(input_file *inp, const char *skey, char (&dest)[N], int mandatory) {
+	std::string value;
+	if(getInputString(inp, skey, value, mandatory) != KEY_FOUND) {
+		return KEY_NOT_FOUND;
+	}
+	_copy_input_string(skey, value, dest, N);
+
+	return KEY_FOUND;
+}
+
 int getInputInt(input_file *inp, const char *skey, int *dest, int mandatory);
 int getInputBoolAsInt(input_file *inp, const char *skey, int *dest, int mandatory);
 int getInputBool(input_file *inp, const char *skey, bool *dest, int mandatory);
