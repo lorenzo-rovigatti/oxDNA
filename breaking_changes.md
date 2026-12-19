@@ -11,6 +11,7 @@
 * The `RELEASE` macro defined in `src/defs.h` **must** match the current git tag or it won't be possible to commit changes to the repository. This is to make sure that the version printed by the executables is (at least decently) up to date.
 * The functions that used to initialise, clean and print the `input_file` structure have now been included as methods in the class itself. 
 * The `init` methods of the `ObservableOutput` and `BaseObservable` classes do not require any parameter. This is in contrast with previous versions in which both methods required a `ConfigInfo` object. 
+* `getInputString` no longer accepts a bare `char *` destination, since it could not know its size and values longer than the buffer overflowed it. Strings should be read into a `std::string` or into a `char` array (`char dest[256]`, not `(char *) dest`): in the latter case a value that does not fit in the array is refused with an `oxDNAException`.
 
 ## Interactions
 
