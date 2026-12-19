@@ -13,6 +13,9 @@
 
 #include <regex>
 #include <algorithm>
+#include <cstdint>
+#include <cstring>
+#include <limits>
 
 using std::string;
 using std::map;
@@ -183,6 +186,9 @@ void input_file::add_input_source(FILE *inp_file) {
 void input_file::print(char *filename) {
 	OX_LOG(Logger::LOG_INFO, "Printing the input file as used by oxDNA in `%s'", filename);
 	FILE *out = fopen(filename, "w");
+	if(out == NULL) {
+		throw oxDNAException("Cannot open '%s' for writing", filename);
+	}
 
 	for(auto pair : keys) {
 		fprintf(out, "%s = %s\n", pair.first.c_str(), pair.second.value.c_str());
@@ -206,12 +212,13 @@ std::string input_file::get_value(std::string key, int mandatory, bool &found) {
 		input_value &value = it->second;
 		value.read++;
 
-		// this lambda recursively checks that there are no circular dependencies and expands all the values of the involved keys
-		std::function<void(std::string,input_value &)> expand_value = [&expand_value](std::string root_key, input_value &current_value) {
+		// this lambda recursively checks that there are no circular dependencies and expands all the values of the involved keys.
+		// expansion_chain contains the keys that are being expanded, from the one that is being read to current_value's
+		std::function<void(std::vector<std::string> &, input_value &)> expand_value = [&expand_value](std::vector<std::string> &expansion_chain, input_value &current_value) {
 			std::map<std::string, std::string> expanded_dependency_values;
 			for(const auto &k : current_value.depends_on) {
-				if(k == root_key) {
-					throw oxDNAException("Circular dependency found between keys '%s' and '%s', aborting", root_key.c_str(), current_value.key.c_str());
+				if(std::find(expansion_chain.begin(), expansion_chain.end(), k) != expansion_chain.end()) {
+					throw oxDNAException("Circular dependency found between keys '%s' and '%s', aborting", k.c_str(), current_value.key.c_str());
 				}
 				auto dep_it = input_file::main_input->keys.find(k);
 				if(dep_it == input_file::main_input->keys.end()) {
@@ -219,14 +226,17 @@ std::string input_file::get_value(std::string key, int mandatory, bool &found) {
 				}
 				input_value &dep_value = input_file::main_input->keys[k];
 
-				expand_value(root_key, dep_value);
+				expansion_chain.push_back(k);
+				expand_value(expansion_chain, dep_value);
+				expansion_chain.pop_back();
 				expanded_dependency_values[k] = dep_value.expanded_value;
 			}
 			current_value.expand_value(expanded_dependency_values);
 		};
 
 		// here we launch the recursive variable expansion
-		expand_value(key, value);
+		std::vector<std::string> expansion_chain{key};
+		expand_value(expansion_chain, value);
 
 		found = true;
 		return value.expanded_value;
@@ -278,7 +288,9 @@ std::string input_file::to_string() const {
 	}
 
 	// remove the last \n
-	ret.pop_back();
+	if(!ret.empty()) {
+		ret.pop_back();
+	}
 
 	return ret;
 }
@@ -385,6 +397,28 @@ int getInputString(input_file *inp, const char *skey, char *dest, int mandatory)
 	return KEY_FOUND;
 }
 
+/**
+ * Converts the value of an integer key to T. Values are parsed as floating-point numbers (so that e.g. 1e6 is accepted)
+ * and rounded down, after adding 0.1 to guard against round-off errors. Values that do not fit in T are refused,
+ * since converting them would be undefined behaviour.
+ */
+template<typename T>
+T _value_to_integer(const std::string &value, const char *skey) {
+	double v = std::floor(std::atof(value.c_str()) + 0.1);
+	// -ffast-math lets the compiler assume that there are no NaNs or infinities, so we look at the exponent bits instead
+	std::uint64_t bits;
+	static_assert(sizeof(bits) == sizeof(v), "a double should be 64 bits long");
+	std::memcpy(&bits, &v, sizeof(v));
+	bool is_finite = (bits & UINT64_C(0x7ff0000000000000)) != UINT64_C(0x7ff0000000000000);
+	// (double) max() + 1. is a power of two, and hence it is represented exactly
+	double upper_bound = (double) std::numeric_limits<T>::max() + 1.;
+	if(!is_finite || !(v >= (double) std::numeric_limits<T>::min() && v < upper_bound)) {
+		throw oxDNAException("The value '%s' of key '%s' is out of range (it should be between %s and %s)", value.c_str(), skey,
+				std::to_string(std::numeric_limits<T>::min()).c_str(), std::to_string(std::numeric_limits<T>::max()).c_str());
+	}
+	return (T) v;
+}
+
 int getInputInt(input_file *inp, const char *skey, int *dest, int mandatory) {
 	bool found;
 	std::string value = inp->get_value(skey, mandatory, found);
@@ -392,7 +426,7 @@ int getInputInt(input_file *inp, const char *skey, int *dest, int mandatory) {
 		return KEY_NOT_FOUND;
 	}
 
-	*dest = (int) std::floor(std::atof(value.c_str()) + 0.1);
+	*dest = _value_to_integer<int>(value, skey);
 
 	return KEY_FOUND;
 }
@@ -441,7 +475,7 @@ int getInputLLInt(input_file *inp, const char *skey, long long int *dest, int ma
 		return KEY_NOT_FOUND;
 	}
 
-	*dest = (long long) std::floor(std::atof(value.c_str()) + 0.1);
+	*dest = _value_to_integer<long long>(value, skey);
 
 	return KEY_FOUND;
 }
@@ -453,7 +487,7 @@ int getInputUInt(input_file *inp, const char *skey, unsigned int *dest, int mand
 		return KEY_NOT_FOUND;
 	}
 
-	*dest = (unsigned int) floor(atof(value.c_str()) + 0.1);
+	*dest = _value_to_integer<unsigned int>(value, skey);
 
 	return KEY_FOUND;
 }

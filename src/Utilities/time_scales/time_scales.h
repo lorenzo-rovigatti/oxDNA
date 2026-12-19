@@ -24,7 +24,7 @@
 typedef struct {
 	long long int next_step;
 	int type;
-	int interval;
+	long long int interval;
 	/// used by TS_LOG_LIN
 	double alpha;
 	int cycle;
@@ -38,7 +38,7 @@ void initTimeScale(time_scale *ts, int time_scale_type);
 void setTSPPC(time_scale *ts, int ppc);
 void _computeAlpha(time_scale *ts);
 /// used by TS_LIN and TS_LOG_LIN
-void setTSInterval(time_scale *ts, int interval);
+void setTSInterval(time_scale *ts, long long int interval);
 void setTSNextStep(time_scale *ts);
 void setTSInitialStep(time_scale *ts, long long int);
 void cleanTimeScale(time_scale *ts);
