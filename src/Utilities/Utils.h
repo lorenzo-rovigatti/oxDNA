@@ -87,6 +87,14 @@ enum class NumberParseMode { Standard, Strict };
  */
 double lexical_cast(const std::string &source, NumberParseMode mode);
 
+/**
+ * @brief Converts a string that contains a base-10 integer (optionally signed) and nothing else to an int.
+ *
+ * Throws an oxDNAException if the string is empty, contains anything else (e.g. trailing characters)
+ * or holds a value that does not fit in an int.
+ */
+int string_to_int(const std::string &source);
+
 // trim from both ends, it works like Python's own trim
 inline std::string &trim(std::string &s) {
 	return ltrim(rtrim(s));

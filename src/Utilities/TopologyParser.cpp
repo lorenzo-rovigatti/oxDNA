@@ -64,7 +64,7 @@ int TopologyParser::parse_old_topology(std::vector<BaseParticle *> &particles) {
 	std::string line;
 	std::getline(topology, line);
 
-	char base[256];
+	int N_particles = particles.size();
 	int strand, i = 0;
 	while(topology.good()) {
 		std::getline(topology, line);
@@ -76,10 +76,17 @@ int TopologyParser::parse_old_topology(std::vector<BaseParticle *> &particles) {
 		}
 
 		int tmpn3, tmpn5;
+		// the base field cannot be longer than the line itself
+		std::vector<char> base_buffer(line.size() + 1);
+		char *base = base_buffer.data();
 		int res = sscanf(line.c_str(), "%d %s %d %d", &strand, base, &tmpn3, &tmpn5);
 
 		if(res < 4) {
 			throw oxDNAException("Line %d of the topology file has an invalid syntax", i + 2);
+		}
+
+		if(tmpn3 >= N_particles || tmpn5 >= N_particles) {
+			throw oxDNAException("Line %d of the topology file: the neighbour indexes (%d and %d) should be smaller than the number of particles (%d)", i + 2, tmpn3, tmpn5, N_particles);
 		}
 
 		BaseParticle *p = particles[i];
@@ -108,7 +115,13 @@ int TopologyParser::parse_old_topology(std::vector<BaseParticle *> &particles) {
 			p->btype = Utils::decode_base(base[0]);
 		}
 		else {
-			int i_base = atoi(base);
+			int i_base;
+			try {
+				i_base = Utils::string_to_int(base);
+			}
+			catch(oxDNAException &e) {
+				throw oxDNAException("Particle #%d in strand #%d contains a non valid base '%s'. Aborting", i, strand, base);
+			}
 			if(i_base > 0) {
 				p->type = i_base % 4;
 			}
@@ -119,7 +132,7 @@ int TopologyParser::parse_old_topology(std::vector<BaseParticle *> &particles) {
 		}
 
 		if(p->type == P_INVALID) {
-			throw oxDNAException("Particle #%d in strand #%d contains a non valid base '%c'. Aborting", i, strand, base);
+			throw oxDNAException("Particle #%d in strand #%d contains a non valid base '%s'. Aborting", i, strand, base);
 		}
 		p->index = i;
 		i++;
@@ -147,13 +160,15 @@ void TopologyParser::parse_new_topology() {
 	std::getline(topology, line);
 
 	for(int ns = 0; ns < _N_strands; ns++) {
-		std::getline(topology, line);
-
-		if(!topology.good()) {
+		// a last line that is not terminated by a newline sets eofbit but is still read correctly
+		if(!std::getline(topology, line)) {
 			throw oxDNAException("Not enough lines found in the topology file: %d instead of %d", ns, _N_strands);
 		}
 
 		auto split = Utils::split(line, ' ');
+		if(split.empty()) {
+			throw oxDNAException("Line %d of the topology file is empty, but the sequence of strand %d was expected", ns + 2, ns);
+		}
 
 		std::string input_source = "specs=" + split[0] + "\n";
 		for(uint i = 1; i < split.size(); i++) {

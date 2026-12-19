@@ -199,6 +199,19 @@ double lexical_cast(const std::string &token, NumberParseMode mode) {
 	return value;
 }
 
+int string_to_int(const std::string &source) {
+	char *end;
+	errno = 0;
+	long value = std::strtol(source.c_str(), &end, 10);
+	if(source.empty() || *end != '\0' || std::isspace(static_cast<unsigned char>(source[0]))) {
+		throw oxDNAException("'%s' is not a valid integer", source.c_str());
+	}
+	if(errno == ERANGE || value < std::numeric_limits<int>::min() || value > std::numeric_limits<int>::max()) {
+		throw oxDNAException("'%s' is out of the range of an integer", source.c_str());
+	}
+	return (int) value;
+}
+
 std::vector<int> btypes_from_sequence(const std::string &sequence) {
 	std::vector<int> result;
 	bool open_parenthesis = false;
@@ -215,8 +228,12 @@ std::vector<int> btypes_from_sequence(const std::string &sequence) {
 				throw oxDNAException("unbalanced parenthesis");
 			}
 			open_parenthesis = false;
-			int btype = std::atoi(parenthesis_token.c_str());
-			result.push_back(btype);
+			try {
+				result.push_back(string_to_int(parenthesis_token));
+			}
+			catch(oxDNAException &e) {
+				throw oxDNAException("invalid base type '(%s)': custom base types in brackets should be integers", parenthesis_token.c_str());
+			}
 		}
 		else {
 			if(open_parenthesis) {
