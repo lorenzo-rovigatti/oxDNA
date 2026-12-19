@@ -242,7 +242,7 @@ int get_single_particle_from_string(std::vector<BaseParticle *> &particles, std:
  */
 void assert_is_valid_particle(int n, int N, std::string identifier);
 /**
- *	@brief Utility function that returns true if a string only contains digits, and false otherwise.
+ *	@brief Utility function that returns true if a string is not empty and only contains digits, and false otherwise.
  *	@param s string to be checked.
  */
 bool is_integer(std::string s);

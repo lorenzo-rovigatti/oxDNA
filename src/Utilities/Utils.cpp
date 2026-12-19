@@ -448,7 +448,7 @@ void assert_is_valid_particle(int index, int N, std::string identifier) {
 }
 
 bool is_integer(std::string s) {
-	return s.find_first_not_of("0123456789") == string::npos;
+	return !s.empty() && s.find_first_not_of("0123456789") == string::npos;
 
 }
 
@@ -479,6 +479,9 @@ std::vector<int> get_particles_from_string(std::vector<BaseParticle*> &particles
 		if(found_dash && '-' != temp[i].c_str()[0]) {
 			// get the two indices p0 and p1 and check they make sense
 			std::vector<std::string> p0_p1_index = split(temp[i].c_str(), '-');
+			if(p0_p1_index.size() != 2) {
+				throw oxDNAException("In %s I couldn't interpret the particle range \"%s\": it should be of the form <first>-<last>.", identifier.c_str(), temp[i].c_str());
+			}
 
 			int p[2] = { 0 };
 			// check whether the p0 and p1 keys can be understood, and set them
