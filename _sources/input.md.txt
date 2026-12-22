@@ -8,8 +8,9 @@ The behaviour of oxDNA (and of the other executables) is controlled by a set of 
 * Whitespace before `key`, around the equal sign and after `value` is never taken into account.
 * Each line can contain one or more options separated by semicolons (`key1 = value1; key2 = value2`).
 * Empty lines or lines starting with # are skipped.
-* The value of a key can be referenced in another option with the `$(key)` syntax. For instance, if the input file contains `T = 300k`, then `energy_file = energy_T$(T).dat` is equivalent to `energy_file = energy_T300k.dat`. The order with which these options are set is not important.
+* The value of a key can be referenced in another option with the `$(key)` syntax. For instance, if the input file contains `T = 300k`, then `energy_file = energy_T$(T).dat` is equivalent to `energy_file = energy_T300k.dat`. The order with which these options are set is not important. References cannot be circular (*e.g.* `a = $(b)` and `b = $(a)`).
 * Mathematical expressions enclosed by `${...}` are evaluated and substituted into values. For instance, `steps = ${10 * exp(0)}` is equivalent to `steps = 10`.
+* Integer options can be written in scientific notation (*e.g.* `steps = 1e6`). Values that do not fit in the integer type of an option are refused: for instance, `seed` should be between $-2^{31}$ and $2^{31} - 1$ and `steps` should be smaller than $2^{63}$.
 
 ````{note}
 Mathematical expressions can contain references to other options. Here is an example:
