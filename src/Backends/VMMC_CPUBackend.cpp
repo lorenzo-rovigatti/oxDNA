@@ -4,6 +4,7 @@
  */
 
 #include "VMMC_CPUBackend.h"
+#include "../Utilities/ReciprocalTraps.h"
 #include "../Utilities/Utils.h"
 #include "../Interactions/RNAInteraction2.h"
 #include "../Interactions/DNA2Interaction.h"
@@ -1313,6 +1314,116 @@ void VMMC_CPUBackend::_fix_list(int p_index, int oldcell, int newcell) {
 	return;
 }
 
+// Two opposite mutual_trap entries with equal parameters and no time dependence
+// exert the forces of a single spring 0.5 * stiff * (r - r0)^2, so they are
+// counted as one term.
+// All other forces remain directed terms owned by their particle.
+void VMMC_CPUBackend::_identify_reciprocal_traps() {
+	_external_terms.clear();
+	_terms_by_endpoint.clear();
+	_trial_terms.clear();
+	std::set<std::pair<int, int>> unmatched;
+	auto matches = ReciprocalTraps::identify(_particles, &unmatched);
+	int springs = matches.size() / 2;
+	if(springs != _n_reciprocal_springs) {
+		OX_LOG(Logger::LOG_INFO, "(VMMC_CPUBackend.cpp) Counting %d pair(s) of opposite mutual_trap entries as single springs", springs);
+		_n_reciprocal_springs = springs;
+	}
+	if(unmatched != _unmatched_reverse_traps) {
+		if(!unmatched.empty()) {
+			const size_t max_listed = 10;
+			std::string particles;
+			size_t listed = 0;
+			for(auto &pair : unmatched) {
+				if(listed++ == max_listed) break;
+				particles += " " + std::to_string(pair.first) + "-" + std::to_string(pair.second);
+			}
+			if(unmatched.size() > max_listed) particles += " and " + std::to_string(unmatched.size() - max_listed) + " more";
+			OX_LOG(Logger::LOG_WARNING, "(VMMC_CPUBackend.cpp) Opposite mutual_trap entries with different r0, stiff or PBC are counted as two directed forces, particles:%s", particles.c_str());
+		}
+		_unmatched_reverse_traps = unmatched;
+	}
+	if(matches.empty()) return;
+
+	_terms_by_endpoint.resize(N());
+	for(auto *p : _particles) {
+		for(auto *force : p->ext_forces) {
+			BaseParticle *partner = nullptr;
+			if(matches.count(force)) {
+				partner = static_cast<MutualTrap *>(force)->_p_ptr;
+				if(p->index > partner->index) continue;
+				_terms_by_endpoint[partner->index].push_back(_external_terms.size());
+			}
+			_terms_by_endpoint[p->index].push_back(_external_terms.size());
+			_external_terms.push_back({force, p, partner, 0., 0.});
+		}
+	}
+}
+
+number VMMC_CPUBackend::_term_energy(const ExternalTerm &term) {
+	auto position = _box->get_abs_pos(term.owner);
+	term.force->set_current_particle(term.owner);
+	return term.force->potential(current_step(), position);
+}
+
+number VMMC_CPUBackend::_refresh_external_energy() {
+	number total = 0.;
+	if(_external_terms.empty()) {
+		for(auto *p : _particles) {
+			p->set_ext_potential(current_step(), _box.get());
+			total += p->ext_potential;
+		}
+	}
+	else {
+		for(auto *p : _particles) {
+			number directed = 0.;
+			for(auto index : _terms_by_endpoint[p->index]) {
+				auto &term = _external_terms[index];
+				if(p != term.owner) continue;
+				term.accepted = _term_energy(term);
+				if(term.partner) total += term.accepted;
+				else directed += term.accepted;
+			}
+			total += directed;
+		}
+	}
+	return total;
+}
+
+// Keep p->ext_potential equal to the sum of the particle's own entries, as seen by observables and oxpy.
+void VMMC_CPUBackend::_refresh_directed_potentials() {
+	if(!_external_terms.empty()) {
+		for(auto *p : _particles) p->set_ext_potential(current_step(), _box.get());
+	}
+}
+
+number VMMC_CPUBackend::_trial_external_delta(const int *cluster, int size) {
+	number delta = 0.;
+	_trial_terms.clear();
+	for(int i = 0; i < size; ++i) {
+		auto *p = _particles[cluster[i]];
+		number old_directed = 0., new_directed = 0.;
+		for(auto index : _terms_by_endpoint[p->index]) {
+			auto &term = _external_terms[index];
+			// Directed terms are summed per owner, in the same order as BaseParticle::set_ext_potential.
+			if(!term.partner) {
+				old_directed += term.accepted;
+				term.accepted = _term_energy(term);
+				new_directed += term.accepted;
+				continue;
+			}
+			// When both endpoints move, the owner evaluates the spring.
+			if(p == term.partner && term.owner->inclust) continue;
+			term.trial = _term_energy(term);
+			delta += term.trial - term.accepted;
+			_trial_terms.push_back(index);
+		}
+		delta -= old_directed;
+		delta += new_directed;
+	}
+	return delta;
+}
+
 void VMMC_CPUBackend::sim_step() {
 	static std::vector<int> clust(N());
 	if(N() != (int) clust.size()) {
@@ -1333,13 +1444,9 @@ void VMMC_CPUBackend::sim_step() {
 		oldweight = _w.get_weight(_op.get_all_states(), &oldwindex);
 	}
 
-		// set the potential due to external forces
-	_U_ext = (number) 0.f;
-	for(int k = 0; k < N(); k++) {
-		BaseParticle *p = _particles[k];
-		p->set_ext_potential(current_step(), _box.get());
-		_U_ext += p->ext_potential;
-	}
+	// Matching is repeated every sweep because oxpy can edit force parameters between runs.
+	if(!CONFIG_INFO->forces.empty() || !_external_terms.empty()) _identify_reciprocal_traps();
+	_U_ext = _refresh_external_energy();
 
 	for(int i = 0; i < N(); i++) {
 		if(_have_us) {
@@ -1390,11 +1497,16 @@ void VMMC_CPUBackend::sim_step() {
 		// if we are not SURE to reject the move, we check the external
 		// forces. Otherwise, there is no point.
 		if(_overlap == false && pprime > 0.) {
-			for(int l = 0; l < nclust; l++) {
-				BaseParticle *p = _particles[clust[l]];
-				delta_E_ext += -p->ext_potential;
-				p->set_ext_potential(current_step(), _box.get());
-				delta_E_ext += +p->ext_potential;
+			if(!_external_terms.empty()) {
+				delta_E_ext = _trial_external_delta(clust.data(), nclust);
+			}
+			else {
+				for(int l = 0; l < nclust; l++) {
+					BaseParticle *p = _particles[clust[l]];
+					delta_E_ext += -p->ext_potential;
+					p->set_ext_potential(current_step(), _box.get());
+					delta_E_ext += +p->ext_potential;
+				}
 			}
 			pprime *= exp(-(1. / _T) * delta_E_ext);
 		}
@@ -1422,6 +1534,9 @@ void VMMC_CPUBackend::sim_step() {
 			_U += _dU;
 			_U_stack += _dU_stack;
 			_U_ext += delta_E_ext;
+			for(auto index : _trial_terms) {
+				_external_terms[index].accepted = _external_terms[index].trial;
+			}
 
 			oldweight = weight; // if (!_have_us) oldweight = weight = 1.;
 			oldwindex = windex; // if (!_have_us) oldweight = weight = 1.;
@@ -1469,7 +1584,17 @@ void VMMC_CPUBackend::sim_step() {
 				if(new_index != old_index) {
 					_fix_list(pp->index, old_index, new_index);
 				}
-				pp->set_ext_potential(current_step(), _box.get());
+				if(_external_terms.empty()) {
+					pp->set_ext_potential(current_step(), _box.get());
+				}
+				else {
+					// Directed terms are recomputed as each particle is restored, as set_ext_potential does.
+					// Spring terms keep their accepted value, which never depends on a partially restored cluster.
+					for(auto index : _terms_by_endpoint[pp->index]) {
+						auto &term = _external_terms[index];
+						if(!term.partner) term.accepted = _term_energy(term);
+					}
+				}
 			}
 
 			_overlap = false;
@@ -1489,6 +1614,8 @@ void VMMC_CPUBackend::sim_step() {
 			_particles[clust[k]]->inclust = false;
 		}
 	}
+
+	_refresh_directed_potentials();
 
 	// check energy for percolation
 

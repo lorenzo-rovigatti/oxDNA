@@ -267,8 +267,20 @@ number VMMC::build_cluster (movestr * moveptr, int maxsize) {
 		return (number) 0.;
 	}
 
-	for (int i = 0; i < nclust; i++) {
-		pp = this->_Info->particles()[_clust[i]];
+	return 1.;
+}
+
+number VMMC::_cluster_energy(llint step) {
+	number total = 0.;
+	for(int index : _clust) {
+		total += ReciprocalTraps::energy(_Info->particles()[index], step, _Info->box, _matches, true);
+	}
+	return total;
+}
+
+number VMMC::_move_cluster(movestr *moveptr) {
+	for(int index : _clust) {
+		auto *pp = _Info->particles()[index];
 		_store_particle(pp);
 		_move_particle(moveptr, pp);
 		if (pp->pos.sqr_distance(this->_particles_old[pp->index]->pos) > this->_max_move_size_sqr) {
@@ -319,16 +331,29 @@ void VMMC::apply (llint curr_step) {
 	assert (_clust.size() >=1);
 	int nclust = _clust.size();
 
+	// Other MC2 moves can change either endpoint between attempts. Measure
+	// the current cluster before displacing any of its particles.
+	if(curr_step != _match_step && (!_Info->forces.empty() || !_matches.empty())) {
+		_matches = ReciprocalTraps::identify(_Info->particles());
+		_match_step = curr_step;
+	}
 	number delta_E_ext = 0.;
+	if(pprime > 0.) {
+		if(!_matches.empty()) delta_E_ext = -_cluster_energy(curr_step);
+		pprime = _move_cluster(&move);
+	}
 
 	// if we are not SURE to reject the move, we check the external
 	// forces. Otherwise, there is no point.
 	if (this->_Info->interaction->get_is_infinite() == false && pprime > 0.) {
-		for (int l = 0; l < nclust; l++) {
-			p = this->_Info->particles()[_clust[l]];
-			delta_E_ext += - p->ext_potential;
-			p->set_ext_potential(curr_step, this->_Info->box);
-			delta_E_ext += + p->ext_potential;
+		if(!_matches.empty()) delta_E_ext += _cluster_energy(curr_step);
+		else {
+			for(int index : _clust) {
+				p = _Info->particles()[index];
+				delta_E_ext -= p->ext_potential;
+				p->set_ext_potential(curr_step, _Info->box);
+				delta_E_ext += p->ext_potential;
+			}
 		}
 		pprime *= exp(-(1. / this->_T) * delta_E_ext);
 	}
@@ -336,6 +361,16 @@ void VMMC::apply (llint curr_step) {
 	if (this->_Info->interaction->get_is_infinite() == false && pprime > drand48()) {
 		// move accepted
 		this->_accepted += 1;
+		// A stationary partner also owns a directed copy of the new energy.
+		if(!_matches.empty()) {
+			for(int index : _clust) {
+				for(auto *force : _Info->particles()[index]->ext_forces) {
+					if(!_matches.count(force)) continue;
+					auto *partner = static_cast<MutualTrap *>(force)->_p_ptr;
+					if(!partner->inclust) partner->set_ext_potential(curr_step, _Info->box);
+				}
+			}
+		}
 
 		// adjust move size
 		if (curr_step < this->_equilibration_steps && this->_adjust_moves) {
@@ -355,8 +390,9 @@ void VMMC::apply (llint curr_step) {
 			BaseParticle * pp = this->_Info->particles()[_clust[l]];
 			_restore_particle (pp);
 			this->_Info->lists->single_update(pp);
-			pp->set_ext_potential(curr_step, this->_Info->box);
 		}
+		// No force should see a partly restored cluster.
+		for(int index : _clust) _Info->particles()[index]->set_ext_potential(curr_step, _Info->box);
 		this->_Info->interaction->set_is_infinite(false);
 
 		if (curr_step < this->_equilibration_steps && this->_adjust_moves) {
