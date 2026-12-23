@@ -30,7 +30,6 @@ protected:
 	std::vector<number> _salts;
 	std::vector<number> _temps;
 	std::vector<std::vector<InteractionPtr>> _interactions;
-	InteractionPtr _ref_interaction;
 	OrderParameters _op;
 	Weights _weights;
 	std::string _op_file, _weights_file;

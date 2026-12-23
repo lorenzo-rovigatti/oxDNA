@@ -79,15 +79,12 @@ void SaltExtrapolation::get_settings(input_file &my_inp, input_file &sim_inp) {
 
 	OX_LOG(Logger::LOG_INFO, "(SaltExtrapolation.cpp) Getting order parameter from file %s and weights from file %s...", _op_file.c_str(), _weights_file.c_str());
 
-	// find the interaction with the largest cutoff
 	_interactions = std::vector<std::vector<InteractionPtr> >(_temps.size(), std::vector<InteractionPtr>(_salts.size()));
 
 	// we read the topology to set up the interactions...
 	std::string topology;
 	getInputString(&sim_inp, "topology", topology, 1);
 	unsigned int i, j;
-	number smaller_salt = _salts[0];
-	number larger_temp = _temps[0];
 	for(i = 0; i < _temps.size(); i++) {
 		for(j = 0; j < _salts.size(); j++) {
 			std::stringstream fake_input_stream;
@@ -103,14 +100,8 @@ void SaltExtrapolation::get_settings(input_file &my_inp, input_file &sim_inp) {
 			_interactions[i][j]->init();
 
 			delete fake_input;
-
-			if(_salts[j] < smaller_salt) smaller_salt = _salts[j];
 		}
-		if(_temps[i] > larger_temp) larger_temp = _temps[i];
 	}
-	// we store the interaction that has the largest cutoff
-	// [! maybe we should check that the real interaction does not have anything to do with it
-	_ref_interaction = _interactions[larger_temp][smaller_salt];
 }
 
 std::string SaltExtrapolation::get_output_string(llint curr_step) {
@@ -122,8 +113,7 @@ std::string SaltExtrapolation::get_output_string(llint curr_step) {
 		for(j = 0; j < _salts.size(); j++)
 			_interactions[i][j]->set_box(_config_info->box);
 
-	// we get the potential interactions once from the interaction
-	// with the largest cutoff
+	// Use the simulation neighbour list for all targets.
 	std::vector<ParticlePair> neighbour_pairs = _config_info->lists->get_potential_interactions();
 
 	number e_sim = 0.;
